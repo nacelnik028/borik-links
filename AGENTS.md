@@ -56,6 +56,7 @@ Osobní český web Víta (Boříka), značka `borik.space`: představení, hudb
 
 | Soubor | Odpovědnost |
 | --- | --- |
+| `PRODUCT.md` | Dlouhodobý účel webu, cíloví návštěvníci, produktové zásady a omezení živých dat. |
 | `README.md` | Návod pro vlastníka: úpravy konfigurace, ovládání a omezení živých údajů. |
 | `index.html` | Struktura, výchozí texty, inline SVG, sociální odkazy, dialog rychlého menu a prvky pro JS. |
 | `config.js` | `window.SITE_CONFIG`: osobní texty, datum narození, přezdívky, zájmy, top 3, Discord a výchozí motiv. |
