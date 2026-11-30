@@ -1,14 +1,6 @@
 # Kontext projektu pro další chaty
 
-Poslední aktualizace: 30. 11. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
-
-## Aktuální stav — portfolio v ročence
-
-- `index.html` je nové české portfolio podle schválené kreslené dvojstrany. Projekty mají stejnou váhu jako zájmy. Procvičovna vede na veřejnou aplikaci a IT Support má veřejný popis s ilustrací a odkazem na Discord. Jeho repozitář je soukromý.
-- `css/portfolio.css` skládá při širším zobrazení dvojstranu. Na úzké obrazovce obsah přechází do jedné stránky. Kresby jsou v `assets/plates/`, lokální písma v `assets/fonts/`. Odkazy a text zůstávají v HTML.
-- Původní kosmická verze je dostupná z patičky na `observator.html`. Následující historické části jejího vzhledu a ovládání se týkají této stránky. Obě stránky sdílejí úložiště, přítomnost a žebříčky. Ročenka má pevnou paletu, ladění podle obalu skladby zůstává v observatoři.
-- `js/portfolio.js` obsluhuje pražský čas, klidný režim a kopírování Discordu. `js/storage.js` poskytuje oběma stránkám bezpečný přístup k localStorage i při jeho blokování.
-- Přístupové údaje ke Steamu a Spotify používají serverové funkce. Build publikuje jen vybrané soubory z kořene, CSS, klientský JavaScript a aktiva. Při lokální kontrole s nastavenými údaji je načti příkazem `node --env-file=.env scripts/build.mjs`, který jejich hodnoty při kontrole výstupu nevypisuje. Produkční pravidlo zůstává commit a push přímo na `main`.
+Poslední aktualizace: 16. 11. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
 
 ## Třetí kolo observatoře — 16. 11. 2026
 

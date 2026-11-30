@@ -4,13 +4,7 @@ Statický frontend bez frameworku a klientských balíčků. Server používá j
 
 Kontext pro další chaty a úpravy projektu je v [AGENTS.md](AGENTS.md): mapa souborů, fungování webu a návrhy dalšího vývoje.
 
-## Portfolio
-
-- [index.html](index.html) obsahuje úvodní dvojstranu, dvě projektové ukázky, živý stav, žebříčky a kontakty.
-- [css/portfolio.css](css/portfolio.css) řídí sazbu ročenky i rozložení na telefonu. Typografie je v `assets/fonts/` a kresby v `assets/plates/`.
-- Původní verze webu je na [observator.html](observator.html). Následující popis motivů, animací a rychlého menu se vztahuje k observatoři. Nastavení služeb a žebříčků je společné pro obě stránky.
-
-## Jak změnit úvodní text observatoře
+## Jak změnit úvodní text
 
 Otevři **`config.js`**. Texty jsou na jednom místě:
 

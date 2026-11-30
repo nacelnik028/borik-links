@@ -12,7 +12,7 @@ Primárně lidé, kteří na borik.space přicházejí poprvé a chtějí zjisti
 
 ## Product Purpose
 
-borik.space je Vítův osobní web v češtině. Návštěva má dát rychlou představu o tom, kdo Vít je, ukázat jeho práci i zájmy a umožnit otevřít jeho profil na zvolené službě nebo si zkopírovat jeho jméno na Discordu.
+borik.space je Vítův osobní web v češtině. Návštěva má dát rychlou představu o tom, kdo Vít je, a umožnit otevřít jeho profil na zvolené službě nebo si zkopírovat jeho jméno na Discordu.
 
 ## Positioning
 
@@ -26,12 +26,11 @@ Vedle osobního představení a odkazů web ukazuje, co Vít zrovna hraje, poslo
 
 ## Capabilities and Constraints
 
-- Projektové ukázky představují Procvičovnu (veřejnou webovou aplikaci) a IT Support (3D tréninkový simulátor IT podpory s neveřejným repozitářem). Zájemce o IT Support může kontaktovat Víta na Discordu.
 - Živý stav závisí na Lanyardu a dostupnosti Vítova profilu. Web rozlišuje neaktivitu, offline a výpadek spojení. Čas „naposledy online“ vychází z posledního stavu zaznamenaného v daném prohlížeči.
 - „Moje top 3“ vychází z odehraného času na Steamu a z pořadí interpretů za zvolené období na Spotify. Při výpadku web označí dříve uložené výsledky, pokud je má k dispozici. Jinak zobrazí nedostupnost.
 - Představení a profilové odkazy jsou dostupné i při výpadku živých služeb. Kopírování jména na Discordu má zálohu pro ruční zkopírování.
 - Klient je statický HTML, CSS a JavaScript. Žebříčky zajišťují funkce na Netlify a přístupové údaje zůstávají na serveru.
-- Původní observatoř je dostupná z patičky portfolia. V observatoři lze ovládat výraznější a sezónní efekty i ladění barev podle Spotify.
+- Výraznější efekty lze zapnout v rychlém menu. Sezónní efekty i ladění barev podle Spotify mají vlastní vypínače.
 
 ## Brand Commitments
 
@@ -52,4 +51,4 @@ Vedle osobního představení a odkazů web ukazuje, co Vít zrovna hraje, poslo
 
 ## Accessibility & Inclusion
 
-Web respektuje systémové omezení pohybu a nabízí vlastní klidný režim. Rychlé menu v observatoři jde otevřít tlačítkem i klávesovou zkratkou a ovládat klávesnicí. Časté aktualizace řádky „právě teď“ se čtečce obrazovky automaticky neoznamují.
+Web respektuje systémové omezení pohybu a nabízí vlastní klidný režim. Rychlé menu jde otevřít tlačítkem i klávesovou zkratkou a ovládat klávesnicí. Časté aktualizace řádky „právě teď“ se čtečce obrazovky automaticky neoznamují.
