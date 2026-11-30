@@ -4,11 +4,7 @@
   const config = window.SITE_CONFIG;
   const root = document.documentElement;
   const $ = id => document.getElementById(id);
-  const storage = {
-    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* Úložiště může být blokované. */ } },
-  };
-  window.siteStorage = storage;
+  const storage = window.siteStorage;
   $('greeting').textContent = config.greeting;
   $('tagline').textContent = config.tagline;
   $('av-fb').textContent = config.name.charAt(0);
