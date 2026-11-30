@@ -4,3 +4,4 @@
 .netlify/
 dist/
 node_modules/
+.impeccable/build/

@@ -12,7 +12,7 @@ if (dirname(output) !== rootPath || basename(output) !== 'dist') {
 }
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const path of ['index.html', 'config.js']) await cp(new URL(path, root), resolve(output, path));
+for (const path of ['index.html', 'observator.html', 'config.js']) await cp(new URL(path, root), resolve(output, path));
 async function copyPublic(directory, extensions) {
   for (const entry of await readdir(new URL(`${directory}/`, root), { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;
@@ -27,5 +27,9 @@ async function copyPublic(directory, extensions) {
 await copyPublic('css', ['.css']);
 await copyPublic('js', ['.js']);
 await copyPublic('assets', ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg', '.ico', '.woff', '.woff2']);
+for (const name of ['caveat', 'fraunces', 'sourcesans3', 'sourceserif4']) {
+  const path = `assets/fonts/${name}-OFL.txt`;
+  await cp(new URL(path, root), resolve(output, path));
+}
 await checkPublic(output);
 console.log('Veřejné soubory jsou připravené v dist.');
