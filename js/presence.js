@@ -7,7 +7,7 @@
   $('avatar-core').href = `https://discord.com/users/${encodeURIComponent(config.discordId)}`;
   // Dekorativní vizualizace poslechu; Lanyard neposkytuje zvuková data.
   const wave = document.querySelector('.sound-wave');
-  for (let index = 0; wave && index < 48; index++) {
+  for (let index = 0; index < 48; index++) {
     const bar = document.createElement('i');
     const envelope = Math.sin(Math.PI * (index + 1) / 49);
     bar.style.setProperty('--bar-height', `${5 + envelope * (8 + 9 * Math.abs(Math.sin(index * 1.7)))}px`);
@@ -47,8 +47,7 @@
   const ticker = (key, text) => window.siteTicker?.set(key, text);
   // Naladění webu: akcent se vezme z obalu alba. Když obrázek nejde přečíst nebo je šedý, zůstává motiv.
   let tunedArt = null;
-  const canTune = !document.body.hasAttribute('data-fixed-palette');
-  let tuneEnabled = canTune && storage.get('borik-tune') !== 'off';
+  let tuneEnabled = storage.get('borik-tune') !== 'off';
   const tuneButtons = document.querySelectorAll('[data-tune-toggle]');
   const syncTuneButtons = () => tuneButtons.forEach(button => button.setAttribute('aria-pressed', String(tuneEnabled)));
   function hslToRgb(h, s, l) {
@@ -120,7 +119,6 @@
     get enabled() { return tuneEnabled; },
     // persist = false platí jen do konce návštěvy (ruční volba motivu), jinak se volba uloží.
     set(on, instant, persist = true) {
-      if (!canTune) return;
       tuneEnabled = Boolean(on); if (persist) storage.set('borik-tune', tuneEnabled ? 'on' : 'off'); syncTuneButtons();
       if (!tuneEnabled) clearTune(instant); else if (spotify) tuneFromArt(spotify.album_art_url);
     },
