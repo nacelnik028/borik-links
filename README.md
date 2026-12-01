@@ -37,40 +37,35 @@ Po uložení obnov stránku. Texty se vykreslují jako text, HTML do konfigurace
 - `.env.example` – prázdná předloha nastavení; skutečný `.env` je ignorovaný Gitem a nikdy se nekopíruje do `dist/`.
 - `tests/top-three.test.mjs` – ověření serverových funkcí pomocí vestavěného Node test runneru.
 - `js/presence.js` – živý Discord profil, herní aktivita a Spotify přes Lanyard.
-- `js/aurora.js` – polární záře jako WebGL shader; bez WebGL se použije jednodušší záře z `index.html`.
-- `js/effects.js` – kurzor, hvězdné pozadí, sníh, meteory, hyperprostor a warp při scrollu (jen s efekty navíc).
-- `js/sky.js` – nebe podle denní doby v Praze (východ a západ slunce) a sezónní efekty: sníh, ohňostroj, konfety.
-- `js/interactions.js` – plovoucí lišta, příjezd sekcí, náklon avataru, magnetická tlačítka (jen s efekty navíc), souhvězdí odkazů a easter eggy.
+- `js/effects.js` – sníh z hvězdiček, déšť kódu a výpis buildu (easter eggy).
+- `js/sky.js` – barvy podle denní doby v Praze (východ a západ slunce) a sezónní efekty: sníh, ohňostroj, konfety.
+- `js/interactions.js` – aktivní záložka podle scrollu, příjezd sekcí, odpočet čísel a easter eggy.
 
 ## Ovládání
 
-Na počítači myš doprovází malá tečka s tenkým kroužkem bez částic. Nad odkazem nebo tlačítkem se kroužek mírně zvětší a vyplní barvou motivu, při stisku se stáhne. V rychlém menu a klidném režimu se používá běžný kurzor; na dotykových zařízeních se vlastní kurzor nezobrazuje.
+Web vypadá jako otevřený projekt v editoru kódu („web jako zdroják“). Nahoře jsou záložky souborů `vit.ts`, `about.md`, `top3.json` a `links.sh`; vedou na sekce a aktivní záložka se mění podle toho, kde zrovna jsi. Dole je stavový řádek jako v editoru: stav na Discordu, hra, hudba, pražský čas a level. Celý web používá jedno písmo, JetBrains Mono.
 
-Moje top 3 tvoří dva kompaktní panely s očíslovanými řádky: hry a interpreti / kapely. Nadpisy zůstávají „Hry“ a „Interpreti / kapely“. Načítání je vidět přímo v řádcích žebříčku. Doprovodný řádek pod nadpisem se zobrazí při nedostupnosti nebo použití uložených výsledků po výpadku. U načtených výsledků jsou zdroj, období a přesný čas v popisku po najetí na nadpis. Řádky obou panelů vedle sebe sdílejí výšku podle delšího obsahu, takže obrázky a oddělovací linky lícují. Na počítači jsou vedle sebe, na mobilu pod sebou. Hry obsahují český počet hodin; každá skutečná položka odkazuje na Steam nebo Spotify. Chybějící výsledky se ničím nedoplňují.
+Úvod je kus kódu s čísly řádků: pozdrav jako komentář, jméno jako velký řetězec, který se přepisuje (Vít, Bořík, nacelnik028), a řádka „právě teď“ z Lanyardu: co hraju, co poslouchám, jinak online, nečinný, nerušit nebo offline s časem posledního signálu. Avatar je vpravo jako náhled obrázku `avatar.png` a odkazuje na můj Discord profil. Při první návštěvě se řádky kódu krátce vypíšou jeden po druhém; přeskočí to jakýkoli klik nebo klávesa.
 
-Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. Při chybě načtení zkusí ikonu téže hry z odpovědi Steamu. Fotky interpretů dodává Spotify. Obrázky vyplňují zaoblený čtverec 48 × 48 px s ořezem (`cover`). Když obrázek chybí nebo se ani náhradní ikona nenačte, zůstane řádek bez obrázku. Původní obrázky v `assets/favorites/` zůstávají archivním obsahem projektu a nejsou zálohou statistik.
+Sekce O mně je soubor `about.md`: nahoře hlavička se zájmy, pod ní bio jako markdown (zvýraznění `**text**` z `config.js` zůstává vidět i s hvězdičkami). Vedle jsou výpisy `spotify.log` a `discord.log` a pod nimi stavový pás jako klíče v JSONu: pražský čas s denní osou (barvy podle skutečného východu a západu slunce), LEVEL s proužkem do narozenin a stav na Discordu. Obal i název skladby vedou na Spotify, pokud Lanyard pošle platné ID skladby. Když hraje Spotify, celý web převezme barvu z obalu alba; u šedého obalu nebo při chybě čtení zůstane vybraný motiv. Po dohrání se vrátí barvy motivu.
 
-Mobilní úvod má menší avatar a oběžné kruhy. Při poslechu se Spotify panel jemně zeleně zvýrazní; při neaktivitě nebo výpadku se vrátí do základního vzhledu.
+Spotify při poslechu animuje zelený ekvalizér a spodní zvukovou vlnu z kostiček. Vlna je dekorativní, nereaguje na skutečný zvuk skladby. Herní aktivitu odlišují tři blikající čtverečky v barvě motivu. V klidném režimu jsou indikátory statické a při skrytí karty se jejich pohyb pozastaví.
 
-Spotify při poslechu animuje zelený ekvalizér a spodní zvukovou vlnu. Vlna je dekorativní, nereaguje na skutečný zvuk skladby. Herní aktivitu odlišují tři pomalu pulzující tečky v barvě motivu. V klidném režimu jsou indikátory statické a při skrytí karty se jejich pohyb pozastaví.
+Moje top 3 je soubor `top3.json`: dva panely („Hry“ a „Interpreti / kapely“) s očíslovanými řádky. Načítání je vidět přímo v řádcích žebříčku. Doprovodný komentář pod nadpisem se zobrazí při nedostupnosti nebo použití uložených výsledků po výpadku. U načtených výsledků jsou zdroj, období a přesný čas v popisku po najetí na nadpis. Řádky obou panelů vedle sebe sdílejí výšku podle delšího obsahu. Na počítači jsou vedle sebe, na mobilu pod sebou. Hry obsahují český počet hodin a proužek odehraného času; každá skutečná položka odkazuje na Steam nebo Spotify. Chybějící výsledky se ničím nedoplňují.
 
-Jméno v úvodu je obří a prosvítá jím barva motivu. Hned pod ním je řádka „právě teď“ z Lanyardu: co hraju, co poslouchám, jinak online, nečinný, nerušit nebo offline s časem posledního signálu. Avatar odkazuje na můj Discord profil, naklání se za kurzorem a orbity se posouvají v různé hloubce. Při první návštěvě proběhne krátká úvodní sekvence, kterou přeskočí jakýkoli klik nebo klávesa.
+Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. Při chybě načtení zkusí ikonu téže hry z odpovědi Steamu. Fotky interpretů dodává Spotify. Obrázky vyplňují čtverec 48 × 48 px s ořezem (`cover`). Když obrázek chybí nebo se ani náhradní ikona nenačte, zůstane řádek bez obrázku. Původní obrázky v `assets/favorites/` zůstávají archivním obsahem projektu a nejsou zálohou statistik.
 
-Sekce O mně obsahuje bio, Spotify, aktivitu a pod nimi jeden stavový pás: pražský čas s denní osou (barvy podle skutečného východu a západu slunce), LEVEL s proužkem do narozenin a stav na Discordu. Obal i název skladby vedou na Spotify, pokud Lanyard pošle platné ID skladby. Když hraje Spotify, celý web převezme barvu z obalu alba; u šedého obalu nebo při chybě čtení zůstane vybraný motiv. Po dohrání se vrátí barvy motivu. Při scrollu se v liště objeví stavový pásek s časem a tím, co zrovna dělám.
+Odkazy jsou výpis `ls -la ~/odkazy` v terminálu: každý řádek je jedna síť, cíl a krátký komentář. Barvu ikony a zvýraznění řádku změníš v `index.html` v atributu `style="--brand: R, G, B"`.
 
-Odkazy tvoří souhvězdí: každá karta má hvězdu v barvě sítě a spojnice se dokreslí při příjezdu. Barvu karty změníš v `index.html` v atributu `style="--brand: R, G, B"`.
+Rychlé menu je příkazová paleta: stačí psát (třeba „motiv“, „build“ nebo „odkazy“), šipkami vybrat a potvrdit Enterem. Pár příkazů je schovaných (třeba „sudo“, „neofetch“, „sníh“, „ohňostroj“, „konfety“). Pětkrát rychle klikni na avatar (déšť kódu) nebo zadej Konami kód (build v terminálu). Jedno kliknutí na avatar otevře Discord profil.
 
-Rychlé menu je příkazová paleta: stačí psát (třeba „motiv“, „warp“ nebo „meteory“), šipkami vybrat a potvrdit Enterem. Pár příkazů je schovaných (třeba „sníh“, „ohňostroj“, „konfety“). Pětkrát rychle klikni na avatar nebo zadej Konami kód a uvidíš. Jedno kliknutí na avatar otevře Discord profil.
+Výchozí stav je klidný. Řádky a záři starého monitoru zapneš příkazem „CRT efekt“; volba se uloží (`borik-fx`).
 
-Výchozí stav je klidný: polární záře, hvězdy a barvy podle hudby. Warp při scrollu, padající meteory, magnetická tlačítka a zrno zapneš příkazem „Efekty navíc“; volba se uloží (`borik-fx`).
+Barvy podle denní doby: v noci je pozadí editoru tmavší, při svítání a soumraku dostane teplý nádech, přes den je o kousek světlejší. Barvy z obalu alba i ručně vybraný motiv mají přednost. Po ruční volbě motivu denní doba ustoupí, dokud ji znovu nezapneš příkazem „Barvy podle denní doby“ (`borik-sky`, `borik-theme-pick`).
 
-Nebe se jemně mění podle pražského času: noc, svítání, den a soumrak mění odstín záře a nádech pozadí. Barvy z obalu alba i ručně vybraný motiv mají přednost. Po ruční volbě motivu nebe ustoupí, dokud ho znovu nezapneš příkazem „Nebe podle denní doby“ (`borik-sky`, `borik-theme-pick`).
+Sezónní efekty: v prosinci padají přes stránku hvězdičky `*`, o silvestrovské půlnoci (první čtvrthodina nového roku) se spustí ohňostroj a na moje narozeniny z `config.js` spadnou konfety a u LEVEL se ukáže „LEVEL UP · DNES SLAVÍM“. Vypnout je jde příkazem „Sezónní efekty“ (`borik-season`). Klidný režim a systémové omezení pohybu efekty vypínají; text u LEVEL zůstává.
 
-Sezónní efekty: v prosinci jemně sněží v hvězdném pozadí, o silvestrovské půlnoci (první čtvrthodina nového roku) se spustí ohňostroj a na moje narozeniny z `config.js` spadnou konfety a u LEVEL se ukáže „LEVEL UP · DNES SLAVÍM“. Vypnout je jde příkazem „Sezónní efekty“ (`borik-season`). Klidný režim a systémové omezení pohybu efekty vypínají; text u LEVEL zůstává.
-
-Motiv se mění dole na stránce; ruční volba zůstane uložená v prohlížeči. **Ctrl+K** (na Macu **⌘K**) otevře rychlé menu; **Esc** ho zavře. Klidný režim vypne pohyb včetně psaní nadpisu. Respektuje se také systémové nastavení omezeného pohybu.
-
-Polární záře v pozadí přebírá barvy vybraného motivu. Na počítači jemně reaguje na myš, na dotykových zařízeních je tlumenější. V klidném režimu zůstane statická a při skrytí karty prohlížeče se její animace pozastaví. Intenzitu upravíš v `css/style.css` u `.aurora-background` pomocí `opacity`.
+Motiv se mění dole na stránce v `settings.json`; ruční volba zůstane uložená v prohlížeči. Motivy jsou barevná schémata editoru: Violet (fialová), Aurora (zelená) a Sunset (oranžová). **Ctrl+K** (na Macu **⌘K**) otevře rychlé menu; **Esc** ho zavře. Klidný režim vypne pohyb včetně psaní nadpisu. Respektuje se také systémové nastavení omezeného pohybu.
 
 Živé údaje vyžadují dostupný profil v Lanyardu a internetové připojení. Při výpadku se zobrazí nedostupnost a spojení se automaticky obnovuje. „Naposledy online“ vychází z posledního online stavu zaznamenaného tímto prohlížečem. Kopírování používá schránku na HTTPS/localhost; při nedostupnosti nabídne jméno k ručnímu zkopírování.
 

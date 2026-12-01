@@ -1,6 +1,26 @@
 # Kontext projektu pro další chaty
 
-Poslední aktualizace: 16. 11. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
+Poslední aktualizace: 1. 12. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
+
+## Čtvrté kolo: web jako zdroják — 1. 12. 2026
+
+Uživatel chtěl předělat vzhled do „programátorského stylu“ a z návrhů si vybral směr „web jako zdroják“ (editor kódu, z terminálu jen pár drobností). **Impeccable nepoužívat** (uživatel ho výslovně odmítl); hook Impeccable v projektu ale dál hlásí nálezy po úpravách. Záloha předchozí observatoře: git tag `zaloha-observator-2026-12-01` (pushnutý) a zip `../borik-links-zaloha-observator-2026-12-01.zip` vedle repozitáře.
+
+- **Celek:** stránka se normálně scrolluje, každá sekce je „soubor“: drobečková cesta `.file-path`, nadpis `.file-title` s prefixem z `data-prefix` (`#`, `//`). Jedno písmo JetBrains Mono (Google Fonts, 400/500/700/800 + italic). Pozadí je tečkovaná mřížka. Polární záře, hvězdy, orbity, vlastní kurzor, světlo karet, zrno, magnet, náklon avataru a souhvězdí jsou pryč; `js/aurora.js` je smazaný.
+- **Lišta:** `.topbar` se záložkami `.tab[data-tab]` (`vit.ts` → `#hero`, `about.md` → `#about`, `top3.json` → `#top-three`, `links.sh` → `#links`). Aktivní záložku nastavuje `interactions.js` přes IntersectionObserver jako `aria-current="location"`. Do 660 px se lišta posouvá vodorovně a skryje text značky.
+- **Stavový řádek:** `.statusbar` přilepený dole v barvě akcentu (`--bar` 28 px, body má odpovídající spodní odsazení). Nahradil `#ticker` / `#ticker-text`. `window.siteTicker.set(klíč, text)` plní políčka `#sb-status`, `#sb-game`, `#sb-music`, `#sb-time` (prázdné se skryje, `data-value` barví tečku stavu); `#sb-level` plní `app.js`.
+- **Úvod `vit.ts`:** `.code` s čísly řádků přes CSS čítače (`.l`). Pozdrav je komentář, jméno velký řetězec v `.name-line` (zvýrazněný aktuální řádek), `#hero-now` a `#tagline` jako komentáře, tlačítka na sedmém řádku. Avatar je náhled `avatar.png` (`.hero-art` > `.preview-body` > `#avatar-core`), `#avatar-tilt` už neexistuje. Úvodní sekvence vypisuje řádky postupně podle `--n`.
+- **O mně:** `about.md` s frontmatterem (zájmy jako pole), `##` nadpis a bio (`**` kolem zvýraznění jsou vidět). Spotify `spotify.log` a aktivita `discord.log` s řádkem `$ příkaz`; zvuková vlna a ekvalizér skáčou po krocích (`steps`). `#sp-backdrop` je zrušený. Stavový pás jako klíče JSONu (`"praha":`, `"level":`, `"discord":`), radar nahradila tečka.
+- **Top 3:** `top3.json`, skupiny jako `"Hry": [ … ]`, tituly v uvozovkách, hodiny v barvě čísel, proužky z kostiček. JS beze změny.
+- **Odkazy:** terminál `ls -la ~/odkazy`, řádky `.si` (oprávnění `.si-perm` od 1100 px, ikona v `--brand`, název, `->`, cíl, komentář `#`). Do 660 px dvouřádkově.
+- **Motiv:** `settings.json` s tlačítky `data-theme-choice`. Motivy jsou barevná schémata editoru; proměnné `--accent` (klíčová slova), `--secondary` (funkce), `--str`, `--num`, `--punc`, `--dim`, `--faint`, `--bg`, `--bg-2`, `--bg-3`.
+- **Efekty (`effects.js`):** plátno `#fx-canvas` nad obsahem (pointer-events none) kreslí jen sníh z hvězdiček a déšť kódu, jinak neběží. `window.siteEffects`: `rain()` (pět kliknutí na avatar, příkaz „Déšť kódu“), `build()` (Konami, příkaz „Spustit build“; dočasný panel `.build-log` nad stavovým řádkem), `snowing`, `setSnow(on)`. V klidném režimu vrací `false`.
+- **CRT efekt:** příkaz „CRT efekt“ přepíná `borik-fx` / třídu `fx` (řádkování a vinětace přes `body::after`). Nahradil „Efekty navíc“.
+- **Denní doba (`sky.js`):** logika beze změny, vzhled jen přes `html.sky-on[data-sky]` → `--sky-tint` na `body::before` (noc tmavší, svítání a soumrak teplý nádech, den o kousek světlejší). Příkaz se jmenuje „Barvy podle denní doby“. Proměnné `--aurora-*` a `--sky-*`, které `sky.js` dál nastavuje, nic nepoužívá.
+
+Ověření: headless Edge přes Python Playwright se simulovaným WebSocketem a simulovanými odpověďmi obou funkcí TOP 3 a obrázků. Šířky 1440, 850, 660, 390 a 360 px × tři motivy × běžný a klidný režim bez vodorovného přetékání a bez chyb v konzoli. Prohlédnuty screenshoty desktopu, 850, 660, 390 a 360 px, všech tří motivů bez ladění, palety, buildu, deště kódu, úvodní sekvence a stavů nerušit, offline a nedostupné. Ověřeno: Ctrl+K a Enter na „build“, skrytý příkaz `neofetch`, pět kliknutí na avatar, jedno kliknutí otevře profil, Konami, aktivní záložka po kliknutí na každou záložku, klidný režim zastaví déšť. Prošlo 18 Node testů, build, `node --check` a `git diff --check`.
+
+Neověřeno: skutečný Lanyard a obaly ze Spotify CDN, Firefox a Safari, reálný telefon, čtečka obrazovky.
 
 ## Třetí kolo observatoře — 16. 11. 2026
 
@@ -42,14 +62,14 @@ Neověřeno: skutečné obaly ze Spotify CDN (oprava cache vychází z rozboru, 
 
 ## Účel a styl
 
-Osobní český web Víta (Boříka), značka `borik.space`: představení, hudba, hry, živý Discord/Spotify stav a odkazy na sociální sítě. Tmavý vzhled, barevné akcenty, polární záře, hvězdy, orbitální dekorace kolem avataru a karty. Texty jsou neformální a osobní. S uživatelem komunikuj česky.
+Osobní český web Víta (Boříka), značka `borik.space`: představení, hudba, hry, živý Discord/Spotify stav a odkazy na sociální sítě. Od 1. 12. 2026 vzhled editoru kódu („web jako zdroják“): tmavé barevné schéma, záložky souborů, čísla řádků, zvýraznění syntaxe a stavový řádek. Texty jsou neformální a osobní. S uživatelem komunikuj česky.
 
 ## Technologie a spuštění
 
 - Statický HTML/CSS/vanilla JavaScript. Bez frameworku, balíčků, backendu a build kroku; v projektu není nastavený automatický testovací runner.
 - Pro základní náhled otevři `index.html` v prohlížeči. Pro schránku je vhodné HTTPS nebo localhost; při selhání kopírování existuje ruční fallback.
 - Hosting může být libovolný statický server. Konkrétní nasazení ani vlastnictví domény nebyly při tomto průchodu ověřeny; `borik.space` je značka v HTML.
-- Externí služby: Google Fonts (DM Sans, Space Grotesk), Lanyard WebSocket a obrázky z Discord CDN / služby pro ikony aplikací, obaly Spotify.
+- Externí služby: Google Fonts (JetBrains Mono), Lanyard WebSocket a obrázky z Discord CDN / služby pro ikony aplikací, obaly Spotify.
 - Soubory čti a zapisuj jako UTF-8. Ve Windows PowerShell použij u `Get-Content` explicitně `-Encoding UTF8`, jinak může být český text v terminálu zkomolený.
 
 ## Mapa souborů a vazby
@@ -64,21 +84,20 @@ Osobní český web Víta (Boříka), značka `borik.space`: představení, hudb
 | `js/app.js` | Vykreslení bia a zájmů, věk, psaní jmen, motivy, schránka, dialog, čas a klidný režim. |
 | `js/top-three.js` | Generování dvou žebříčků a karet z `SITE_CONFIG.topThree`. |
 | `js/presence.js` | Discord avatar/stav, poslední online, herní aktivita a Spotify přes Lanyard. |
-| `js/aurora.js` | Polární záře jako WebGL shader (čisté WebGL); bez WebGL zůstává SVG záře. |
-| `js/effects.js` | Canvas hvězdy s parallaxem, sníh, meteory, hyperprostor, vlastní kurzor, světlo karet; warp při scrollu a náhodné meteory jen s třídou `fx`. |
+| `js/effects.js` | Plátno `#fx-canvas` pro sníh z hvězdiček a déšť kódu, panel buildu `.build-log`. |
 | `js/sky.js` | Nebe podle denní doby v Praze (východ a západ slunce, fáze, barvy záře a pozadí) a sezónní efekty (sníh, ohňostroj, konfety). |
-| `js/interactions.js` | Plovoucí lišta, příjezd sekcí, odpočet čísel, magnet, náklon avataru, souhvězdí, easter eggy. |
+| `js/interactions.js` | Stín lišty, aktivní záložka, příjezd sekcí, odpočet čísel, easter eggy (avatar, Konami). |
 
-Skripty se načítají přes `defer` v pořadí config → app → top-three → presence → aurora → effects → interactions → sky. `app.js` poskytuje ostatním `window.siteStorage`, `window.siteCalm`, `window.siteBirthday`, `window.siteTicker.set(klíč, text)`, `window.siteActions` (toast, setTheme, toggleCalm, toggleEffects, openMenu) a události `motionchange`, `themechange`, `themepick` a `minutechange`; `sky.js` vysílá `skychange`. `effects.js` poskytuje `window.siteEffects` (`meteorShower()`, `hyperspace()`; v klidném režimu vrací `false`). Zachovej potřebné ID elementů při změně HTML, nebo současně uprav jejich použití v JS.
+Skripty se načítají přes `defer` v pořadí config → app → top-three → presence → effects → interactions → sky. `app.js` poskytuje ostatním `window.siteStorage`, `window.siteCalm`, `window.siteBirthday`, `window.siteTicker.set(klíč, text)`, `window.siteActions` (toast, setTheme, toggleCalm, toggleEffects, openMenu) a události `motionchange`, `themechange`, `themepick` a `minutechange`; `sky.js` vysílá `skychange`. `effects.js` poskytuje `window.siteEffects` (`rain()`, `build()`, `setSnow()`, `snowing`; v klidném režimu `rain` a `build` vrací `false`). Zachovej potřebné ID elementů při změně HTML, nebo současně uprav jejich použití v JS.
 
 ## Obsah a rozložení
 
-1. Horní lišta: značka, O mně, Odkazy, rychlé menu.
-2. Hero: psaný nadpis, slogan, tlačítka a Discord avatar s orbitální dekorací.
-3. `#about`: bio vlevo, Spotify a aktuální aktivita v pravém sloupci.
+1. Horní lišta: značka, záložky souborů, rychlé menu. Dole přilepený stavový řádek.
+2. `#hero` (`vit.ts`): kód s psaným jménem, řádka „právě teď“, slogan, tlačítka a náhled Discord avataru.
+3. `#about` (`about.md`): bio vlevo, Spotify a aktuální aktivita v pravém sloupci, pod nimi stavový pás.
 4. `#top-three`: „Moje top 3“, panely Hry a Interpreti / kapely vedle sebe, na mobilu pod sebou.
 5. `#links`: Instagram, GitHub, Steam, Discord, Spotify, TikTok.
-6. Volba motivu a patička s klidným režimem.
+6. Volba motivu (`settings.json`) a patička s klidným režimem.
 
 Aktuální hry v pořadí: Kingdom Come: Deliverance II, Cyberpunk 2077, RimWorld. Interpreti: Connor Kauffman, Bohnes, Autumn Kings. Všech šest položek má lokální obrázek a prázdný popis a URL. Zdroj pravdy je `config.js`; sociální URL jsou přímo v `index.html` a nejsou automaticky odvozené z konfigurace.
 
@@ -88,7 +107,7 @@ Aktuální hry v pořadí: Kingdom Come: Deliverance II, Cyberpunk 2077, RimWorl
 
 - Motivy: `violet`, `aurora`, `sunset`; uložená volba přebíjí `defaultTheme`.
 - LocalStorage klíče: `borik-theme` (jen ruční volba), `borik-theme-pick`, `borik-calm`, `borik-intro` (úvodní sekvence už proběhla), `borik-tune`, `borik-fx`, `borik-sky`, `borik-season`, `_lo` (čas posledního online stavu zaznamenaného tímto prohlížečem), `borik-top-three-v2-*`. Přístup k úložišti je ošetřen pro případ blokování.
-- Ctrl+K / Cmd+K přepíná nativní dialog, Esc jej zavře. Dialog nabízí kotvy, kopírování Discordu, motivy, klidný režim, Warp, meteory, efekty navíc, nebe podle denní doby a sezónní efekty.
+- Ctrl+K / Cmd+K přepíná nativní dialog, Esc jej zavře. Dialog nabízí kotvy, kopírování Discordu, motivy, barvy podle hudby, klidný režim, build, déšť kódu, CRT efekt, barvy podle denní doby a sezónní efekty.
 - Čas se zobrazuje pro `Europe/Prague`; věk se počítá z narozenin v konfiguraci podle data prohlížeče.
 - Klidný režim i `prefers-reduced-motion` omezují pohyb. Systémové omezení pohybu nelze tlačítkem přebít. Animace reagují na skrytí karty, vlastní kurzor na jemný ukazatel.
 - Lanyard: `wss://api.lanyard.rest/socket`, odběr podle `discordId`, heartbeat, timeout 12 s a opakování spojení s prodlevou rostoucí od 3 do 30 s.
