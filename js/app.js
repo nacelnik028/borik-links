@@ -56,13 +56,17 @@
   $('age-years').closest('.strip-cell').classList.toggle('is-birthday', birthdayToday);
   $('online-user').textContent = config.discordUsername;
   $('age-fill').style.setProperty('--age-progress', (birthdayToday ? 1 : daysSince / Math.max(1, daysSince + daysLeft)).toFixed(3));
+  $('sb-level').textContent = `LVL ${age}`;
 
-  // Stavový pásek v liště skládají dohromady hodiny a živá data.
-  const tickerParts = { time: '', status: '', game: '', music: '' };
+  // Stavový řádek dole skládají dohromady hodiny a živá data (každý údaj má vlastní políčko).
   window.siteTicker = {
     set(key, text) {
-      tickerParts[key] = text || '';
-      $('ticker-text').textContent = Object.values(tickerParts).filter(Boolean).join(' · ');
+      const segment = $(`sb-${key}`);
+      if (!segment) return;
+      segment.textContent = text || '';
+      segment.dataset.value = text || '';
+      segment.title = text || '';
+      segment.hidden = !text;
     },
   };
 
@@ -108,7 +112,7 @@
   }
 
   let userCalm = storage.get('borik-calm') === 'true';
-  // Efekty navíc (warp při scrollu, padající meteory, magnet, zrno) jsou ve výchozím stavu vypnuté.
+  // CRT efekt (řádky a záře starého monitoru, třída fx) je ve výchozím stavu vypnutý.
   let extraEffects = storage.get('borik-fx') === 'on';
   function updateMotion() {
     window.siteCalm = media.matches || userCalm;
@@ -124,8 +128,8 @@
   }
   function toggleEffects() {
     extraEffects = !extraEffects; storage.set('borik-fx', extraEffects ? 'on' : 'off'); updateMotion();
-    if (window.siteCalm) toast(extraEffects ? 'Efekty navíc zapnuté. Projeví se, až vypneš klidný režim.' : 'Efekty navíc vypnuté.');
-    else toast(extraEffects ? 'Efekty navíc zapnuté: warp při scrollu, meteory, magnet a zrno.' : 'Efekty navíc vypnuté. Zůstává záře a hvězdy.');
+    if (window.siteCalm) toast(extraEffects ? 'CRT efekt zapnutý. Projeví se, až vypneš klidný režim.' : 'CRT efekt vypnutý.');
+    else toast(extraEffects ? 'CRT efekt zapnutý: řádky a záře jako na starém monitoru.' : 'CRT efekt vypnutý.');
   }
   updateMotion(); media.addEventListener('change', updateMotion);
   $('motion-toggle').addEventListener('click', toggleCalm);
@@ -189,8 +193,8 @@
     snow: () => window.siteSeason?.snow(),
     fireworks: () => window.siteSeason?.fireworks(),
     confetti: () => window.siteSeason?.confetti(),
-    warp: () => { if (window.siteCalm) toast('V klidném režimu motory nestartuju.'); else { window.siteEffects?.hyperspace(); toast('Warp pohon zapnut. Drž se.'); } },
-    meteors: () => { if (window.siteCalm) toast('V klidném režimu je obloha v klidu.'); else { window.siteEffects?.meteorShower(); toast('Meteorický roj. Něco si přej.'); } },
+    build: () => { if (!window.siteEffects?.build()) toast('V klidném režimu se nic nekompiluje.'); },
+    rain: () => { if (window.siteEffects?.rain()) toast('Padá kód. Neboj, nic se nerozbilo.'); else toast('V klidném režimu kód neprší.'); },
     top: () => window.scrollTo({ top: 0, behavior: window.siteCalm ? 'auto' : 'smooth' }),
     sudo: () => toast('Hezký pokus. Tady velím já.'),
     42: () => toast('Odpověď sedí. Otázku pořád hledám.'),

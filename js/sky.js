@@ -95,17 +95,17 @@
     toggle() {
       if (skyEnabled && !picked) {
         skyEnabled = false; storage.set('borik-sky', 'off'); applySky();
-        toast('Nebe podle denní doby je vypnuté. Platí čisté barvy motivu.');
+        toast('Barvy podle denní doby jsou vypnuté. Platí čisté barvy motivu.');
       } else {
         skyEnabled = true; picked = false; storage.set('borik-sky', 'on'); storage.set('borik-theme-pick', ''); applySky();
-        toast(`Nebe podle denní doby je zapnuté. V Praze je teď ${phaseNames[phase]}.${root.classList.contains('is-tuned') ? ' Dokud hraje hudba, mají přednost barvy z obalu.' : ''}`);
+        toast(`Barvy podle denní doby jsou zapnuté. V Praze je teď ${phaseNames[phase]}.${root.classList.contains('is-tuned') ? ' Dokud hraje hudba, mají přednost barvy z obalu.' : ''}`);
       }
     },
   };
   window.addEventListener('themepick', () => {
     const wasActive = active;
     picked = true; applySky();
-    if (wasActive) setTimeout(() => toast(`Motiv ${root.dataset.theme.charAt(0).toUpperCase()}${root.dataset.theme.slice(1)}. Nebe podle denní doby ho už nepřebarví, zapneš ho v paletě (Ctrl+K).`), 80);
+    if (wasActive) setTimeout(() => toast(`Motiv ${root.dataset.theme.charAt(0).toUpperCase()}${root.dataset.theme.slice(1)}. Denní doba ho už nepřebarví, zapneš ji v paletě (Ctrl+K).`), 80);
   });
   window.addEventListener('themechange', applySky);
   window.addEventListener('minutechange', () => { applySky(); checkSeason(); });
@@ -220,7 +220,7 @@
       seasonEnabled = !seasonEnabled; storage.set('borik-season', seasonEnabled ? 'on' : 'off');
       if (!seasonEnabled) { snowChoice = null; stopOverlay(); }
       checkSeason();
-      toast(seasonEnabled ? 'Sezónní efekty zapnuté: v prosinci sníh, o silvestrovské půlnoci ohňostroj, na moje narozeniny konfety.' : 'Sezónní efekty vypnuté.');
+      toast(seasonEnabled ? 'Sezónní efekty zapnuté: v prosinci padají hvězdičky, o silvestrovské půlnoci ohňostroj, na moje narozeniny konfety.' : 'Sezónní efekty vypnuté.');
     },
     snow() {
       if (window.siteCalm) { toast('V klidném režimu nesněží.'); return; }

@@ -1,15 +1,39 @@
-/* Drobné interakce: lišta, příjezd sekcí, magnetická tlačítka, náklon avataru, souhvězdí a easter eggy. */
+/* Drobné interakce: lišta se záložkami, příjezd sekcí, odpočet čísel a easter eggy. */
 (() => {
   'use strict';
   const root = document.documentElement;
   const $ = id => document.getElementById(id);
-  const finePointer = matchMedia('(pointer: fine)');
-  const lively = () => finePointer.matches && !window.siteCalm;
 
-  // Lišta se zúží, jakmile úvod odjede nahoru.
+  // Lišta dostane stín, jakmile úvod odjede nahoru.
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => $('topbar').classList.toggle('is-scrolled', !entry.isIntersecting)).observe($('topbar-sentinel'));
   }
+
+  // Aktivní záložka podle sekce, která je zrovna uprostřed obrazovky.
+  const tabs = [...document.querySelectorAll('.tab[data-tab]')];
+  const sections = tabs.map(tab => $(tab.dataset.tab)).filter(Boolean);
+  function setTab(id) {
+    tabs.forEach(tab => {
+      if (tab.dataset.tab === id) {
+        tab.setAttribute('aria-current', 'location');
+        // Na úzkém displeji se aktivní záložka posune do viditelné části lišty.
+        const strip = tab.parentElement;
+        if (tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+          strip.scrollTo({ left: tab.offsetLeft - 8, behavior: window.siteCalm ? 'auto' : 'smooth' });
+        }
+      } else tab.removeAttribute('aria-current');
+    });
+  }
+  if ('IntersectionObserver' in window && sections.length) {
+    const visible = new Map();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => visible.set(entry.target.id, entry.isIntersecting));
+      const current = sections.find(section => visible.get(section.id));
+      if (current) setTab(current.id);
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(section => observer.observe(section));
+  }
+  setTab('hero');
 
   // Jednorázové spuštění při příjezdu prvku do okna.
   function onceVisible(elements, callback, threshold = .25) {
@@ -47,73 +71,7 @@
   const ageYears = $('age-years');
   onceVisible([ageYears], () => countTo(ageYears, 0, Number(ageYears.dataset.count) || 0, 1100, String), .6);
 
-  // Magnetická tlačítka a karty: jen s efekty navíc (třída fx) se lehce přitáhnou ke kurzoru.
-  for (const element of document.querySelectorAll('[data-magnetic]')) {
-    const strength = element.classList.contains('si') ? .08 : .22;
-    element.addEventListener('pointermove', event => {
-      if (!lively() || !root.classList.contains('fx') || event.pointerType === 'touch') return;
-      const rect = element.getBoundingClientRect();
-      element.style.setProperty('--mx', `${((event.clientX - rect.left - rect.width / 2) * strength).toFixed(1)}px`);
-      element.style.setProperty('--my', `${((event.clientY - rect.top - rect.height / 2) * strength).toFixed(1)}px`);
-    }, { passive: true });
-    const release = () => { element.style.removeProperty('--mx'); element.style.removeProperty('--my'); };
-    element.addEventListener('pointerleave', release);
-    element.addEventListener('blur', release);
-  }
-
-  // Avatar se naklání za kurzorem, orbity se posouvají jako vrstvy v různé hloubce.
-  const hero = $('hero'), art = $('hero-art'), tilt = $('avatar-tilt');
-  const layers = [...document.querySelectorAll('.orbit-layer')];
-  function resetTilt() {
-    art.classList.remove('is-tilting');
-    tilt.style.removeProperty('--tilt-x'); tilt.style.removeProperty('--tilt-y');
-    layers.forEach(layer => { layer.style.transform = ''; });
-  }
-  hero.addEventListener('pointermove', event => {
-    if (!lively() || event.pointerType === 'touch') return;
-    const rect = art.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, (event.clientX - rect.left - rect.width / 2) / (rect.width / 2)));
-    const y = Math.max(-1, Math.min(1, (event.clientY - rect.top - rect.height / 2) / (rect.height / 2)));
-    art.classList.add('is-tilting');
-    tilt.style.setProperty('--tilt-x', `${(-y * 13).toFixed(2)}deg`);
-    tilt.style.setProperty('--tilt-y', `${(x * 16).toFixed(2)}deg`);
-    tilt.style.setProperty('--shine-x', `${(50 + x * 45).toFixed(1)}%`);
-    tilt.style.setProperty('--shine-y', `${(50 + y * 45).toFixed(1)}%`);
-    for (const layer of layers) {
-      const depth = Number(layer.dataset.depth) || 0;
-      layer.style.transform = `translate3d(${(x * depth).toFixed(1)}px, ${(y * depth).toFixed(1)}px, 0)`;
-    }
-  }, { passive: true });
-  hero.addEventListener('pointerleave', resetTilt);
-  window.addEventListener('motionchange', () => { if (window.siteCalm) resetTilt(); });
-
-  // Souhvězdí: spojnice vede od hvězdy ke hvězdě hadovitě po řádcích.
-  const constellation = $('constellation'), lines = $('constellation-lines');
-  const cards = [...document.querySelectorAll('#si-row .si')];
-  function drawConstellation() {
-    const box = constellation.getBoundingClientRect();
-    if (!box.width) return;
-    const columns = getComputedStyle($('si-row')).gridTemplateColumns.split(' ').length || 1;
-    const rows = [];
-    cards.forEach((card, index) => {
-      const star = card.querySelector('.si-star').getBoundingClientRect();
-      (rows[Math.floor(index / columns)] ||= []).push({ x: star.left + star.width / 2 - box.left, y: star.top + star.height / 2 - box.top });
-    });
-    const points = rows.flatMap((row, index) => index % 2 ? row.reverse() : row);
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' '));
-    lines.replaceChildren(path);
-    path.style.setProperty('--len', String(Math.ceil(path.getTotalLength())));
-  }
-  // Při kreslení nesmí karty být posunuté hoverem ani magnetem, proto se měří jen v klidu.
-  let constellationTimer;
-  const scheduleConstellation = () => { clearTimeout(constellationTimer); constellationTimer = setTimeout(drawConstellation, 120); };
-  drawConstellation();
-  window.addEventListener('resize', scheduleConstellation);
-  document.fonts?.ready.then(scheduleConstellation);
-  onceVisible([constellation], () => constellation.classList.add('is-drawn'), .35);
-
-  // Easter eggy: pět rychlých kliknutí na avatar a Konami kód.
+  // Easter eggy: pět rychlých kliknutí na avatar (déšť kódu) a Konami kód (build).
   // Avatar je odkaz na Discord profil. Běžné kliknutí myší nebo prstem počká chvilku, jestli nepřijde další:
   // samostatné (nebo dvojité) kliknutí otevře profil, rychlá série počítá do pěti. Klávesnice
   // a otevření do nové karty (Ctrl, Shift, prostřední tlačítko) fungují jako obyčejný odkaz.
@@ -129,8 +87,8 @@
     }
     if (clicks >= 5) {
       clicks = 0;
-      if (window.siteEffects?.meteorShower()) window.siteActions?.toast('Meteorický roj. Něco si přej.');
-      else window.siteActions?.toast('Našel jsi tajemství. V klidném režimu ale obloha odpočívá.');
+      if (window.siteEffects?.rain()) window.siteActions?.toast('Našel jsi tajemství. Padá kód.');
+      else window.siteActions?.toast('Našel jsi tajemství. V klidném režimu ale kód neprší.');
       return;
     }
     clickTimer = setTimeout(() => {
@@ -146,8 +104,7 @@
     konamiIndex = key === konami[konamiIndex] ? konamiIndex + 1 : key === konami[0] ? 1 : 0;
     if (konamiIndex === konami.length) {
       konamiIndex = 0;
-      if (window.siteEffects?.hyperspace()) window.siteActions?.toast('Konami kód přijat. Skok do hyperprostoru.');
-      else window.siteActions?.toast('Konami kód přijat. V klidném režimu ale zůstávám na místě.');
+      if (!window.siteEffects?.build()) window.siteActions?.toast('Konami kód přijat. V klidném režimu se ale nic nekompiluje.');
     }
   });
 })();

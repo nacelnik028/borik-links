@@ -264,12 +264,11 @@
     $('sp-card').closest('.music-panel').classList.toggle('is-playing', Boolean(spotify));
     $('sp-card').style.display = spotify ? 'block' : 'none'; $('sp-idle').style.display = spotify ? 'none' : '';
     $('sp-idle-title').textContent = 'Teď tu nic nehraje'; $('sp-idle-detail').textContent = 'Spotify teď žádný poslech neukazuje.';
-    if (!spotify) { clearTune(); ticker('music', ''); $('sp-backdrop').style.removeProperty('background-image'); }
+    if (!spotify) { clearTune(); ticker('music', ''); }
     if (spotify) {
       $('sp-song').textContent = spotify.song; $('sp-song').title = spotify.song; $('sp-artist').textContent = spotify.artist;
       setImage($('sp-art'), spotify.album_art_url);
       tuneFromArt(spotify.album_art_url);
-      if (spotify.album_art_url) $('sp-backdrop').style.backgroundImage = `url("${encodeURI(spotify.album_art_url)}")`;
       ticker('music', `poslouchám ${spotify.song}`);
       updateProgress(); spotifyTimer = setInterval(updateProgress, 1000);
     }
