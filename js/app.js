@@ -207,7 +207,36 @@
     ahoj: () => toast('Ahojkyy! Díky za návštěvu.'),
     neofetch: () => { toast(`${config.name.toLocaleLowerCase('cs')}@borik.space · ${age} let · motiv ${themeLabel(root.dataset.theme)} · na palubě od ${year}`); secret('neofetch'); },
   };
+  // Schránka: moderní API, jinak dočasné textové pole (starší prohlížeče, stránka bez HTTPS).
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* zkusíme náhradu */ }
+    const area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    const previous = document.activeElement;
+    document.body.append(area); area.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    area.remove(); previous?.focus?.({ preventScroll: true });
+    return copied;
+  }
+  // Odkaz ze seznamu sítí v index.html (bez sledovacích parametrů); u Discordu se kopíruje jméno.
+  async function copyLink(name) {
+    const link = [...document.querySelectorAll('.ls .si')].find(item => item.querySelector('.si-name')?.textContent.trim() === name);
+    if (!link) return null;
+    const discord = name === 'discord';
+    let value = config.discordUsername;
+    if (!discord) { const url = new URL(link.href); url.search = ''; url.hash = ''; value = url.href; }
+    return { ok: await copyText(value), value, label: link.title || name, discord };
+  }
+  async function copyLinkWithToast(name) {
+    const result = await copyLink(name);
+    if (!result) return;
+    if (result.ok) toast(result.discord ? `Discord zkopírován: ${result.value}` : `Odkaz na ${result.label} je ve schránce: ${result.value}`);
+    else window.prompt(result.discord ? 'Zkopíruj moje Discord jméno:' : `Zkopíruj odkaz na ${result.label}:`, result.value);
+  }
   function runCommand(name, event, element) {
+    if (name.startsWith('copy:')) { dialog.close(); copyLinkWithToast(name.slice(5)); return; }
     if (name.startsWith('theme:')) {
       const theme = name.slice(6);
       const origin = originOf(event, element);
@@ -217,7 +246,7 @@
     }
     dialog.close(); commands[name]?.();
   }
-  window.siteActions = { toast, setTheme, toggleCalm, toggleEffects, openMenu, runCommand: name => commands[name]?.() };
+  window.siteActions = { toast, setTheme, toggleCalm, toggleEffects, openMenu, copyText, copyLink, runCommand: name => commands[name]?.() };
   document.querySelectorAll('[data-open-menu]').forEach(button => button.addEventListener('click', openMenu));
   $('close-menu').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
@@ -247,8 +276,8 @@
   });
   document.querySelectorAll('[data-copy-discord]').forEach(button => button.addEventListener('click', async () => {
     dialog.close();
-    try { await navigator.clipboard.writeText(config.discordUsername); toast(`Discord zkopírován: ${config.discordUsername}`); }
-    catch { window.prompt('Zkopíruj moje Discord jméno:', config.discordUsername); }
+    if (await copyText(config.discordUsername)) toast(`Discord zkopírován: ${config.discordUsername}`);
+    else window.prompt('Zkopíruj moje Discord jméno:', config.discordUsername);
   }));
 
   const phrases = config.rotatingNames.filter(name => typeof name === 'string' && name.trim());
