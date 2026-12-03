@@ -177,6 +177,17 @@
       : [['?', 't-faint'], [['???', 't-faint'], [` · ${item.hint}`, 't-com']]]), 't-secrets');
     print(['Stejný seznam je pod hvězdičkou ve stavovém řádku dole.', 't-dim']);
   }
+  function dayTheme() {
+    const day = window.siteDay;
+    if (!day) { print(['tema: ', 't-err'], 'kalendář se nenačetl.'); return; }
+    const theme = day.current || day.themeToday();
+    print(['téma dne: ', 't-fn'], [theme.name, 't-num'], theme.note ? ` · ${theme.note}` : '', day.enabled ? '' : ['  (pozadí je vypnuté)', 't-dim']);
+    const next = day.upcoming(4);
+    if (next.length) {
+      print(['příště:', 't-fn']);
+      table(next.map(({ date, theme: item }) => [[`  ${date.day}. ${date.month}.`, 't-num'], item.name]), 't-history');
+    }
+  }
   const clear = () => output.replaceChildren();
 
   const commands = {
@@ -190,6 +201,7 @@
     status: { info: 'co zrovna dělám', run: status },
     theme: { usage: 'theme <motiv>', info: 'violet, aurora nebo sunset', args: () => themes, run: theme },
     date: { info: 'čas v Praze', run: date },
+    tema: { info: 'téma dne a co bude dál', run: dayTheme },
     history: { info: 'předchozí příkazy', run: historyCommand },
     tajemstvi: { info: 'nalezená tajemství', run: secretsCommand },
     clear: { info: 'vyčistí terminál', run: clear },

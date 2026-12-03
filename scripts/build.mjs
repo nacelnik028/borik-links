@@ -12,7 +12,7 @@ if (dirname(output) !== rootPath || basename(output) !== 'dist') {
 }
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const path of ['index.html', 'config.js']) await cp(new URL(path, root), resolve(output, path));
+for (const path of ['index.html', '404.html', 'config.js']) await cp(new URL(path, root), resolve(output, path));
 async function copyPublic(directory, extensions) {
   for (const entry of await readdir(new URL(`${directory}/`, root), { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;

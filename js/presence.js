@@ -207,6 +207,34 @@
     if (activity.application_id) return `https://dcdn.dstn.to/app-icons/${encodeURIComponent(activity.application_id)}`;
     return null;
   }
+  // Změna skladby za poslechu: starý název se smaže jako backspacem a nový se dopíše (společný začátek zůstane).
+  // Pracuje po znacích Unicode, aby se nerozpůlily emoji. Klidný režim a skrytá karta název přepíšou hned.
+  let songToken = 0;
+  function setSong(text, animate) {
+    const element = $('sp-song');
+    element.title = text;
+    if (element.dataset.full === text) return;
+    element.dataset.full = text;
+    const token = ++songToken;
+    const shown = element.textContent;
+    const finish = () => { element.textContent = text; element.classList.remove('is-typing'); };
+    if (!animate || window.siteCalm || document.hidden || !shown || shown === text) { finish(); return; }
+    const target = [...text];
+    const chars = [...shown];
+    const typeDelay = Math.max(14, Math.min(40, 1400 / Math.max(1, target.length)));
+    element.classList.add('is-typing');
+    const step = () => {
+      if (token !== songToken) return;
+      if (window.siteCalm || document.hidden) { finish(); return; }
+      let delay = typeDelay;
+      if (!chars.every((char, index) => char === target[index])) { chars.pop(); delay = 18; }
+      else if (chars.length < target.length) chars.push(target[chars.length]);
+      else { finish(); return; }
+      element.textContent = chars.join('');
+      setTimeout(step, delay);
+    };
+    setTimeout(step, 150);
+  }
   function showUnavailable() {
     clearInterval(spotifyTimer); spotify = null; currentStatus = null; currentActivity = null; available = false;
     clearTune(); ticker('status', 'bez signálu'); ticker('game', ''); ticker('music', '');
@@ -259,6 +287,7 @@
     }
 
     clearInterval(spotifyTimer);
+    const wasPlaying = Boolean(spotify);
     spotify = data.spotify?.timestamps ? data.spotify : null;
     updateSpotifyLinks(spotify);
     $('sp-card').closest('.music-panel').classList.toggle('is-playing', Boolean(spotify));
@@ -266,7 +295,7 @@
     $('sp-idle-title').textContent = 'Teď tu nic nehraje'; $('sp-idle-detail').textContent = 'Spotify teď žádný poslech neukazuje.';
     if (!spotify) { clearTune(); ticker('music', ''); }
     if (spotify) {
-      $('sp-song').textContent = spotify.song; $('sp-song').title = spotify.song; $('sp-artist').textContent = spotify.artist;
+      setSong(spotify.song || '', wasPlaying); $('sp-artist').textContent = spotify.artist;
       setImage($('sp-art'), spotify.album_art_url);
       tuneFromArt(spotify.album_art_url);
       ticker('music', `poslouchám ${spotify.song}`);

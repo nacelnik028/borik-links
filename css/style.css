@@ -112,6 +112,12 @@ main { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
 .file-path b { font-weight: 500; color: var(--text); }
 .file-title { margin-bottom: 24px; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 .file-title::before { content: attr(data-prefix) " "; color: var(--accent); font-weight: 500; }
+/* Psaní nadpisu při příjezdu (interactions.js obalí text do .tt a nastaví --chars). */
+.file-title .tt { display: inline-block; vertical-align: bottom; }
+html.title-type:not(.calm) .file-title:not(.is-typed) .tt { overflow: hidden; white-space: nowrap; max-width: 0; }
+html.title-type:not(.calm) .file-title.is-typing .tt { animation: title-type calc(var(--chars) * 55ms) steps(var(--chars), end) forwards; }
+@keyframes title-type { to { max-width: calc(var(--chars) * (1ch - .02em)); } }
+html.title-type:not(.calm) .file-title.is-typing::after { content: ""; display: inline-block; width: .45em; height: .82em; margin-left: .06em; vertical-align: -.04em; background: var(--accent); animation: caret .6s steps(1) infinite; }
 
 /* Řádky kódu s čísly v okraji. */
 .code { counter-reset: ln; position: relative; padding-left: 58px; }
@@ -237,6 +243,8 @@ main { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
 .sp-info { min-width: 0; }
 .sp-song { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--str); }
 .sp-song[href]:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Při změně skladby blikající kurzor za přepisovaným názvem (presence.js). */
+.sp-song.is-typing::after { content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; vertical-align: -.18em; background: var(--str); animation: caret 1.05s steps(1) infinite; }
 .sp-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 13px; }
 .equalizer { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
 .equalizer i { width: 4px; height: 100%; background: #1db954; transform-origin: bottom; transform: scaleY(.3); }
@@ -448,6 +456,7 @@ footer { display: flex; align-items: center; gap: 16px; width: min(var(--page), 
 .sb-cmd:hover, .sb-secrets:hover { background: rgba(0, 0, 0, .12); }
 .sb-cmd:focus-visible, .sb-secrets:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
 .sb-secrets { gap: 5px; font-variant-numeric: tabular-nums; }
+.sb-pos { min-width: 15ch; justify-content: flex-end; font-variant-numeric: tabular-nums; }
 .sb-secrets.is-complete { background: rgba(0, 0, 0, .18); }
 .sb-secrets.is-new .sb-star { animation: star-pop .7s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes star-pop { 0% { transform: scale(.2) rotate(-120deg); } 70% { transform: scale(1.35); } 100% { transform: none; } }
@@ -558,6 +567,37 @@ dialog::backdrop { background: rgba(5, 6, 10, .6); }
 .build-log .dim { color: var(--dim); }
 .build-log .done { color: var(--bg); background: var(--ok); display: inline; padding: 0 6px; font-weight: 700; }
 
+/* ===== Téma dne (calendar.js): řídký vzor z ikon za obsahem podle svátku, události nebo ročního období ===== */
+.day-theme {
+  display: none; position: fixed; inset: -300px; z-index: 0; pointer-events: none;
+  background-image: var(--day-pattern); background-size: 300px 300px; will-change: transform;
+}
+html.day-on .day-theme { display: block; animation: day-drift 120s linear infinite; }
+html.day-on .day-theme.is-static { animation: none; }
+@keyframes day-drift { to { transform: translate(var(--day-dx, 0px), var(--day-dy, 300px)); } }
+/* Státní svátky: tenký pruh v barvách trikolóry pod lištou. */
+html.day-stripe .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #fff 0 33.33%, #e8343a 0 66.66%, #3a72cc 0); opacity: .85; }
+.hero-day { color: var(--dim); font-style: italic; }
+.hero-day b { font-weight: 500; font-style: normal; color: var(--num); }
+
+/* ===== Stránka 404 (404.html): chybová hláška v editoru ===== */
+.nf .file { padding-top: 72px; }
+.nf-code { margin-bottom: 32px; }
+.nf-code .l { overflow-wrap: anywhere; }
+.nf-bad { color: var(--str); text-decoration: underline wavy var(--err) 1px; text-underline-offset: 5px; }
+.problems { max-width: 780px; }
+.problems-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; font-size: 11px; font-weight: 700; color: var(--bg); background: var(--err); border-radius: 9px; }
+.problem { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 16px; font-size: 13px; }
+.problem + .problem { border-top: 1px solid var(--line); }
+.problem b { color: var(--err); font-weight: 700; }
+.p-err { color: var(--err); font-weight: 800; }
+.p-info { color: var(--secondary); font-weight: 800; }
+.p-loc { margin-left: auto; color: var(--dim); }
+.problem a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+.tab-error { color: var(--text); background: var(--bg); }
+.tab-error .tab-icon { color: var(--err); }
+.statusbar.is-error { background: var(--err); }
+
 /* ===== CRT efekt (příkaz „CRT efekt“, třída fx) ===== */
 html.fx body::after {
   content: ""; position: fixed; inset: 0; z-index: 70; pointer-events: none;
@@ -651,7 +691,7 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
   .ls { padding: 0 4px; }
   footer { flex-wrap: wrap; gap: 10px 12px; }
   .footer-eof { flex-basis: calc(100% - 40px); }
-  .sb-branch, .sb-enc, .sb-level, #sb-game { display: none; }
+  .sb-branch, .sb-enc, .sb-level, .sb-pos, #sb-game { display: none; }
   .notices { left: 16px; right: 16px; width: auto; align-items: stretch; }
   .term-output { padding: 0 14px; font-size: 12px; }
   .term-form { margin: 6px 4px 0; padding: 4px 10px; font-size: 12px; }

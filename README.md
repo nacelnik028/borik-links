@@ -42,6 +42,8 @@ Po uložení obnov stránku. Texty se vykreslují jako text, HTML do konfigurace
 - `js/interactions.js` – aktivní záložka podle scrollu, příjezd sekcí, odpočet čísel a easter eggy.
 - `js/terminal.js` – živý terminál pod odkazy: příkazy, historie, doplňování Tabem a schované příkazy.
 - `js/achievements.js` – tajemství (achievementy): seznam, uložení v prohlížeči, oznámení a panel ve stavovém řádku.
+- `js/calendar.js` – téma dne: svátky, události a roční období (vzor ikon v pozadí a komentář v úvodu).
+- `404.html` – stránka pro neexistující adresy ve stylu chybové hlášky editoru (Netlify ji použije samo).
 
 ## Ovládání
 
@@ -59,13 +61,19 @@ Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. 
 
 Odkazy jsou výpis `ls -la ~/odkazy` v terminálu: každý řádek je jedna síť, cíl a krátký komentář. Barvu ikony a zvýraznění řádku změníš v `index.html` v atributu `style="--brand: R, G, B"`.
 
-Pod výpisem se dá do terminálu psát. `help` ukáže příkazy (`ls`, `cat about.md`, `cd about`, `open github`, `copy steam`, `whoami`, `status`, `theme aurora`, `date`, `history`, `tajemstvi`, `clear`). Stačí napsat i jen název sítě, třeba `steam`, a odkaz je ve schránce; u `discord` se zkopíruje jméno. Sledovací parametry z adresy (třeba u TikToku) se při kopírování odstraní. Tab doplňuje příkazy i názvy souborů a sítí, šipky listují historií, Ctrl+L vyčistí, Ctrl+C přeruší. Pár příkazů v nápovědě schválně chybí. Sítě pro `open` se berou přímo z odkazů v `index.html`, takže nová síť v seznamu funguje i v terminálu.
+Pod výpisem se dá do terminálu psát. `help` ukáže příkazy (`ls`, `cat about.md`, `cd about`, `open github`, `copy steam`, `whoami`, `status`, `theme aurora`, `date`, `tema`, `history`, `tajemstvi`, `clear`). Stačí napsat i jen název sítě, třeba `steam`, a odkaz je ve schránce; u `discord` se zkopíruje jméno. Sledovací parametry z adresy (třeba u TikToku) se při kopírování odstraní. Tab doplňuje příkazy i názvy souborů a sítí, šipky listují historií, Ctrl+L vyčistí, Ctrl+C přeruší. Pár příkazů v nápovědě schválně chybí. Sítě pro `open` se berou přímo z odkazů v `index.html`, takže nová síť v seznamu funguje i v terminálu.
 
 Tajemství (achievementy): web schovává 12 tajemství, třeba Konami kód, pět kliknutí na avatar nebo schované příkazy v terminálu. Počet nalezených je ve stavovém řádku u hvězdičky; kliknutím se otevře panel s nalezenými tajemstvími a nápovědami k ostatním. Po objevu vyjede vpravo dole oznámení, po nalezení všech spadnou konfety. Postup se ukládá jen v prohlížeči (`borik-secrets`, vyzkoušené motivy v `borik-themes-seen`). Seznam, názvy a nápovědy jsou na začátku `js/achievements.js`.
 
 Rychlé menu je příkazová paleta: stačí psát (třeba „motiv“, „build“ nebo „odkazy“), šipkami vybrat a potvrdit Enterem. Najdeš v ní i „Otevřít terminál“ a „Nalezená tajemství“. Napíšeš-li název sítě (třeba „steam“) a dáš Enter, zkopíruje se odkaz; „discord“ zkopíruje jméno. Pár příkazů je schovaných (třeba „sudo“, „neofetch“, „sníh“, „ohňostroj“, „konfety“). Pětkrát rychle klikni na avatar (déšť kódu) nebo zadej Konami kód (build v terminálu); v políčku terminálu se Konami kód nepočítá. Jedno kliknutí na avatar otevře Discord profil.
 
 Výchozí stav je klidný. Řádky a záři starého monitoru zapneš příkazem „CRT efekt“; volba se uloží (`borik-fx`).
+
+Drobné detaily editoru: ve stavovém řádku je „Ř 128, Sl 14“ jako pozice kurzoru (řádek podle scrollu a myši, sloupec podle vodorovné polohy myši; na mobilu skryté). Nadpisy sekcí se při příjezdu dopíšou znak po znaku. Názvy sítí v `ls -la` se při najetí myší na chvilku rozsypou na náhodné znaky. Když se na Spotify změní skladba, starý název se smaže jako backspacem a nový se dopíše. V klidném režimu se nic z toho nehýbe.
+
+Téma dne: podle data v Praze se za obsahem objeví řídký vzor z drobných ikon a v úvodu komentář, třeba `// advent · do Štědrého dne zbývá 21 dní` nebo `// dnes: Den české státnosti · …`. Pořadí: moje narozeniny, pak svátek nebo událost (české státní svátky s pruhem trikolóry pod lištou, Velikonoce, Valentýn, Mikuláš, Vánoce, Silvestr, čarodějnice, Halloween, ale i Svátek hudby, Světový den rocku, Den programátorů, Ručníkový den…), potom advent a nakonec roční období s odpočtem do dalšího. Seznam a texty jsou v `js/calendar.js` v objektu `fixed` (klíč `MM-DD`). Vypnout jde příkazem „Téma dne“ (`borik-day`). Libovolné téma si můžeš prohlédnout přes adresu, třeba `?tema=halloween` nebo `?tema=leto`. V terminálu příkaz `tema` ukáže dnešní téma a nejbližší události.
+
+Neexistující adresa ukáže `404.html`: chybovou hlášku jako v editoru s hledanou cestou a odkazem zpátky. Používá absolutní cesty (`/css/style.css`), takže funguje i na vnořených adresách; při otevření souboru přímo z disku styly nenačte.
 
 Barvy podle denní doby: v noci je pozadí editoru tmavší, při svítání a soumraku dostane teplý nádech, přes den je o kousek světlejší. Barvy z obalu alba i ručně vybraný motiv mají přednost. Po ruční volbě motivu denní doba ustoupí, dokud ji znovu nezapneš příkazem „Barvy podle denní doby“ (`borik-sky`, `borik-theme-pick`).
 
