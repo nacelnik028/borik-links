@@ -9,10 +9,16 @@
     new IntersectionObserver(([entry]) => $('topbar').classList.toggle('is-scrolled', !entry.isIntersecting)).observe($('topbar-sentinel'));
   }
 
-  // Aktivní záložka podle sekce, která je zrovna uprostřed obrazovky.
+  // Aktivní záložka: poslední sekce, jejíž začátek už přejel čáru ve třetině okna. Úplně nahoře je vždy úvod,
+  // na konci stránky poslední sekce. Skok na sekci (záložka, kotva v paletě, cd v terminálu) vybere rovnou
+  // cílovou záložku a podrží ji, dokud posun nedoběhne: na vysokém monitoru se sekce u konce stránky
+  // nemusí dostat až k čáře, takže by jinak svítila sousední.
   const tabs = [...document.querySelectorAll('.tab[data-tab]')];
   const sections = tabs.map(tab => $(tab.dataset.tab)).filter(Boolean);
+  let activeTab = '';
   function setTab(id) {
+    if (id === activeTab) return;
+    activeTab = id;
     tabs.forEach(tab => {
       if (tab.dataset.tab === id) {
         tab.setAttribute('aria-current', 'location');
@@ -24,16 +30,58 @@
       } else tab.removeAttribute('aria-current');
     });
   }
-  if ('IntersectionObserver' in window && sections.length) {
-    const visible = new Map();
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => visible.set(entry.target.id, entry.isIntersecting));
-      const current = sections.find(section => visible.get(section.id));
-      if (current) setTab(current.id);
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach(section => observer.observe(section));
+  let tabQueued = false, tabHold = 0;
+  function pickTab() {
+    tabQueued = false;
+    if (tabHold || !sections.length) return;
+    const end = document.documentElement.scrollHeight - innerHeight;
+    if (scrollY < 8) { setTab(sections[0].id); return; }
+    if (scrollY >= end - 8) { setTab(sections[sections.length - 1].id); return; }
+    const line = innerHeight * .35;
+    let current = sections[0];
+    for (const section of sections) if (section.getBoundingClientRect().top <= line) current = section;
+    setTab(current.id);
   }
-  setTab('hero');
+  const queueTab = () => { if (!tabQueued) { tabQueued = true; requestAnimationFrame(pickTab); } };
+  const releaseTab = () => { tabHold = 0; };
+  function holdTab(id) {
+    if (!sections.some(section => section.id === id)) return;
+    setTab(id);
+    clearTimeout(tabHold);
+    // Když se nic neposune (sekce už je na místě), drží se výběr jen chvilku.
+    tabHold = setTimeout(releaseTab, 600);
+  }
+  window.addEventListener('scroll', () => {
+    if (tabHold) { clearTimeout(tabHold); tabHold = setTimeout(releaseTab, 150); } else queueTab();
+  }, { passive: true });
+  // Vlastní posun (kolečko, prst, klávesy, posuvník) podržení hned ruší.
+  const cancelHold = () => { if (tabHold) { clearTimeout(tabHold); releaseTab(); queueTab(); } };
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(type => window.addEventListener(type, cancelHold, { passive: true }));
+  window.addEventListener('resize', queueTab);
+  window.addEventListener('load', queueTab);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (link && !event.defaultPrevented && link.hash.length > 1) holdTab(decodeURIComponent(link.hash.slice(1)));
+  });
+  window.siteTabs = { hold: holdTab };
+  pickTab();
+
+  // Oznámení vpravo dole (toast, tajemství) nesmí zakrýt patičku s Klidným režimem a šipkou nahoru:
+  // jakmile patička vyjede nad stavový řádek, zvednou se o její viditelnou výšku.
+  const notices = $('notices'), footer = document.querySelector('footer'), statusbar = $('statusbar');
+  if (notices && footer) {
+    let lift = -1, liftQueued = false, barHeight = statusbar?.offsetHeight || 0;
+    const updateLift = () => {
+      liftQueued = false;
+      const next = Math.max(0, Math.round(innerHeight - barHeight - footer.getBoundingClientRect().top));
+      if (next !== lift) { lift = next; notices.style.setProperty('--notice-lift', `${next}px`); }
+    };
+    const queueLift = () => { if (!liftQueued) { liftQueued = true; requestAnimationFrame(updateLift); } };
+    window.addEventListener('scroll', queueLift, { passive: true });
+    window.addEventListener('resize', () => { barHeight = statusbar?.offsetHeight || 0; queueLift(); });
+    window.addEventListener('load', queueLift);
+    updateLift();
+  }
 
   // Ř/Sl ve stavovém řádku jako pozice kurzoru v editoru: řádek podle scrollu (a výšky myši),
   // sloupec podle vodorovné polohy myši vůči začátku obsahu. Bez myši zůstává sloupec 1.

@@ -122,6 +122,7 @@
     print(['→ ', 't-dim'], [id === 'hero' ? '~' : `~/${name}`, 't-fn']);
     // Po příkazu se stránka nemá vracet k promptu, jinak by skok na sekci hned zrušila.
     navigated = true;
+    window.siteTabs?.hold(id);
     $(id)?.scrollIntoView({ behavior: smooth(), block: 'start' });
   }
   function open(args) {
