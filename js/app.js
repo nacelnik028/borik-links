@@ -192,6 +192,7 @@
     fx: () => toggleEffects(),
     sky: () => window.siteSky?.toggle(),
     season: () => window.siteSeason?.toggle(),
+    day: () => window.siteDay?.toggle(),
     snow: () => window.siteSeason?.snow(),
     fireworks: () => window.siteSeason?.fireworks(),
     confetti: () => window.siteSeason?.confetti(),
@@ -222,7 +223,11 @@
   }
   // Odkaz ze seznamu sítí v index.html (bez sledovacích parametrů); u Discordu se kopíruje jméno.
   async function copyLink(name) {
-    const link = [...document.querySelectorAll('.ls .si')].find(item => item.querySelector('.si-name')?.textContent.trim() === name);
+    // data-text drží původní název i ve chvíli, kdy se při najetí myší rozsypává (interactions.js).
+    const link = [...document.querySelectorAll('.ls .si')].find(item => {
+      const label = item.querySelector('.si-name');
+      return (label?.dataset.text || label?.textContent || '').trim() === name;
+    });
     if (!link) return null;
     const discord = name === 'discord';
     let value = config.discordUsername;

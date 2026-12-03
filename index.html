@@ -20,6 +20,7 @@
   <script src="js/terminal.js" defer></script>
   <script src="js/interactions.js" defer></script>
   <script src="js/sky.js" defer></script>
+  <script src="js/calendar.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Přeskočit na obsah</a>
@@ -49,7 +50,7 @@
             </h1>
             <p class="l hero-now" id="hero-now" style="--n:3"><span class="c-mark" aria-hidden="true">// </span><span class="hero-now-label">právě teď:</span> <span class="sdot unknown now-dot" id="now-dot" aria-hidden="true"></span><span id="hero-now-text">načítám živý stav…</span></p>
             <p class="l c-com hero-tagline" style="--n:4"><span id="tagline">Hudba ve sluchátkách. Vlastní svět v hlavě.</span></p>
-            <span class="l l-empty" style="--n:5" aria-hidden="true"></span>
+            <p class="l hero-day" id="hero-day" style="--n:5"></p>
             <div class="l hero-actions" style="--n:6"><a class="primary-button" href="#links">Najdeš mě tady <span aria-hidden="true">↗</span></a><button type="button" class="text-button" data-copy-discord>Kopírovat Discord <span aria-hidden="true">⧉</span></button></div>
           </div>
           <div class="hero-art" id="hero-art">
@@ -161,6 +162,7 @@
     <span class="sb-item sb-seg" id="sb-music" hidden></span>
     <span class="sb-spacer"></span>
     <span class="sb-item sb-seg" id="sb-time" hidden></span>
+    <span class="sb-item sb-pos" id="sb-pos" aria-hidden="true" title="Pozice na stránce jako kurzor v editoru">Ř 1, Sl 1</span>
     <button type="button" class="sb-item sb-secrets" id="sb-secrets" popovertarget="secrets-panel" aria-label="Tajemství"><span class="sb-star" aria-hidden="true">★</span><span id="sb-secrets-count">0/12</span></button>
     <span class="sb-item sb-level" id="sb-level"></span>
     <span class="sb-item sb-enc" aria-hidden="true">UTF-8</span>
@@ -191,6 +193,7 @@
       <button type="button" data-run="fx" data-command="crt efekty navíc monitor řádky retro" role="option"><span>▤</span>CRT efekt zap/vyp<span>↵</span></button>
       <button type="button" data-run="sky" data-command="denní doba den noc svítání soumrak nebe sky" role="option"><span>☾</span>Barvy podle denní doby zap/vyp<span>↵</span></button>
       <button type="button" data-run="season" data-command="sezónní efekty season vánoce prosinec silvestr narozeniny" role="option"><span>❄</span>Sezónní efekty zap/vyp<span>↵</span></button>
+      <button type="button" data-run="day" data-command="téma dne tematické pozadí svátky události roční období kalendář" role="option"><span>✦</span>Téma dne zap/vyp<span>↵</span></button>
       <button type="button" data-run="terminal" data-command="terminál konzole příkazová řádka shell bash" role="option"><span>&gt;_</span>Otevřít terminál<span>↵</span></button>
       <button type="button" data-run="secrets" data-command="tajemství achievementy trofeje secrets nalezená" role="option"><span>★</span>Nalezená tajemství<span>↵</span></button>
       <button type="button" data-run="top" data-command="nahoru top začátek" role="option"><span>↑</span>Zpět nahoru<span>↵</span></button>
