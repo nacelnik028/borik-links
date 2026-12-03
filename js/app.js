@@ -185,6 +185,8 @@
     if (dialog.open) return;
     input.value = ''; dialog.showModal(); filterCommands(); input.focus();
   }
+  // Tajemství spravuje achievements.js (načítá se později, volá se ale až po akci návštěvníka).
+  const secret = id => window.siteAchievements?.unlock(id);
   const commands = {
     calm: () => toggleCalm(),
     fx: () => toggleEffects(),
@@ -196,12 +198,14 @@
     build: () => { if (!window.siteEffects?.build()) toast('V klidném režimu se nic nekompiluje.'); },
     rain: () => { if (window.siteEffects?.rain()) toast('Padá kód. Neboj, nic se nerozbilo.'); else toast('V klidném režimu kód neprší.'); },
     top: () => window.scrollTo({ top: 0, behavior: window.siteCalm ? 'auto' : 'smooth' }),
-    sudo: () => toast('Hezký pokus. Tady velím já.'),
-    42: () => toast('Odpověď sedí. Otázku pořád hledám.'),
+    secrets: () => window.siteAchievements?.open(),
+    terminal: () => window.siteTerminal?.focus(),
+    sudo: () => { toast('Hezký pokus. Tady velím já.'); secret('sudo'); },
+    42: () => { toast('Odpověď sedí. Otázku pořád hledám.'); secret('answer'); },
     tune: () => window.siteTune?.toggle(),
-    kafe: () => toast('Chyba 418: jsem konvice na čaj.'),
+    kafe: () => { toast('Chyba 418: jsem konvice na čaj.'); secret('teapot'); },
     ahoj: () => toast('Ahojkyy! Díky za návštěvu.'),
-    neofetch: () => toast(`${config.name.toLocaleLowerCase('cs')}@borik.space · ${age} let · motiv ${themeLabel(root.dataset.theme)} · na palubě od ${year}`),
+    neofetch: () => { toast(`${config.name.toLocaleLowerCase('cs')}@borik.space · ${age} let · motiv ${themeLabel(root.dataset.theme)} · na palubě od ${year}`); secret('neofetch'); },
   };
   function runCommand(name, event, element) {
     if (name.startsWith('theme:')) {

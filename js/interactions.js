@@ -87,8 +87,9 @@
     }
     if (clicks >= 5) {
       clicks = 0;
-      if (window.siteEffects?.rain()) window.siteActions?.toast('Našel jsi tajemství. Padá kód.');
-      else window.siteActions?.toast('Našel jsi tajemství. V klidném režimu ale kód neprší.');
+      if (window.siteEffects?.rain()) window.siteActions?.toast('Padá kód. Neboj, nic se nerozbilo.');
+      else window.siteActions?.toast('V klidném režimu kód neprší.');
+      window.siteAchievements?.unlock('avatar');
       return;
     }
     clickTimer = setTimeout(() => {
@@ -99,12 +100,14 @@
   const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let konamiIndex = 0;
   document.addEventListener('keydown', event => {
-    if ($('command-dialog').open) { konamiIndex = 0; return; }
+    // V paletě a v terminálu slouží šipky k výběru a historii, takže se Konami kód nepočítá.
+    if ($('command-dialog').open || event.target.closest?.('input, textarea')) { konamiIndex = 0; return; }
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     konamiIndex = key === konami[konamiIndex] ? konamiIndex + 1 : key === konami[0] ? 1 : 0;
     if (konamiIndex === konami.length) {
       konamiIndex = 0;
       if (!window.siteEffects?.build()) window.siteActions?.toast('Konami kód přijat. V klidném režimu se ale nic nekompiluje.');
+      window.siteAchievements?.unlock('konami');
     }
   });
 })();

@@ -16,6 +16,8 @@
   <script src="js/top-three.js" defer></script>
   <script src="js/presence.js" defer></script>
   <script src="js/effects.js" defer></script>
+  <script src="js/achievements.js" defer></script>
+  <script src="js/terminal.js" defer></script>
   <script src="js/interactions.js" defer></script>
   <script src="js/sky.js" defer></script>
 </head>
@@ -133,11 +135,13 @@
             <li><a class="si" href="https://open.spotify.com/user/31dad36uragfro73rkwx7c6v5gca" target="_blank" rel="noopener" title="Spotify" style="--brand: 29, 185, 84"><span class="si-perm" aria-hidden="true">lrwxrwxrwx 1 vít</span><span class="social-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></span><span class="si-name">spotify</span><span class="si-arrow" aria-hidden="true">-&gt;</span><span class="si-target">open.spotify.com/user/31dad36uragfro73rkwx7c6v5gca</span><span class="si-note">Můj soundtrack</span></a></li>
             <li><a class="si" href="https://www.tiktok.com/@nacelnik029?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener" title="TikTok" style="--brand: 105, 201, 208"><span class="si-perm" aria-hidden="true">lrwxrwxrwx 1 vít</span><span class="social-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.080-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.360.01-4.03-.01-8.05.02-12.07z"/></svg></span><span class="si-name">tiktok</span><span class="si-arrow" aria-hidden="true">-&gt;</span><span class="si-target">tiktok.com/@nacelnik029</span><span class="si-note">Jen ještě jedno video</span></a></li>
           </ul>
+          <div class="term-output" id="term-output" role="log" aria-live="polite" aria-label="Výstup terminálu"></div>
           <p class="cmd cmd-idle" aria-hidden="true"><span class="prompt">vit@borik:~$</span> <span class="term-caret"></span></p>
+          <form class="term-form" id="term-form" hidden><label class="prompt" id="term-prompt" for="term-input">vit@borik:~$</label><input type="text" id="term-input" class="term-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="napiš help" aria-label="Příkaz do terminálu"></form>
         </div>
       </section>
 
-      <section class="file settings" aria-labelledby="settings-heading">
+      <section class="file settings" id="settings" aria-labelledby="settings-heading">
         <div class="file-path" aria-hidden="true"><span>borik.space</span><span>.vscode</span><b>settings.json</b></div>
         <div class="panel settings-panel" data-reveal>
           <h2 class="vh" id="settings-heading">Barevný motiv</h2>
@@ -157,6 +161,7 @@
     <span class="sb-item sb-seg" id="sb-music" hidden></span>
     <span class="sb-spacer"></span>
     <span class="sb-item sb-seg" id="sb-time" hidden></span>
+    <button type="button" class="sb-item sb-secrets" id="sb-secrets" popovertarget="secrets-panel" aria-label="Tajemství"><span class="sb-star" aria-hidden="true">★</span><span id="sb-secrets-count">0/12</span></button>
     <span class="sb-item sb-level" id="sb-level"></span>
     <span class="sb-item sb-enc" aria-hidden="true">UTF-8</span>
     <button type="button" class="sb-item sb-cmd" data-open-menu aria-label="Otevřít rychlé menu">Ctrl K</button>
@@ -181,6 +186,8 @@
       <button type="button" data-run="fx" data-command="crt efekty navíc monitor řádky retro" role="option"><span>▤</span>CRT efekt zap/vyp<span>↵</span></button>
       <button type="button" data-run="sky" data-command="denní doba den noc svítání soumrak nebe sky" role="option"><span>☾</span>Barvy podle denní doby zap/vyp<span>↵</span></button>
       <button type="button" data-run="season" data-command="sezónní efekty season vánoce prosinec silvestr narozeniny" role="option"><span>❄</span>Sezónní efekty zap/vyp<span>↵</span></button>
+      <button type="button" data-run="terminal" data-command="terminál konzole příkazová řádka shell bash" role="option"><span>&gt;_</span>Otevřít terminál<span>↵</span></button>
+      <button type="button" data-run="secrets" data-command="tajemství achievementy trofeje secrets nalezená" role="option"><span>★</span>Nalezená tajemství<span>↵</span></button>
       <button type="button" data-run="top" data-command="nahoru top začátek" role="option"><span>↑</span>Zpět nahoru<span>↵</span></button>
       <button type="button" data-run="sudo" data-command="sudo" data-hidden role="option"><span>#</span>sudo<span>↵</span></button>
       <button type="button" data-run="42" data-command="42 odpověď" data-hidden role="option"><span>?</span>42<span>↵</span></button>
@@ -194,7 +201,16 @@
     <p class="command-empty" id="command-empty" hidden>Takový příkaz neznám. Zkus „build“, „motiv“ nebo „odkazy“.</p>
     <div class="dialog-footer"><span><kbd>↑</kbd><kbd>↓</kbd> vybrat · <kbd>↵</kbd> spustit</span><span><kbd>Esc</kbd> zavřít</span></div>
   </dialog>
-  <div id="toast" role="status" class="toast"></div>
+  <div class="secrets-panel" id="secrets-panel" popover aria-labelledby="secrets-title">
+    <div class="secrets-head"><h2 id="secrets-title">Tajemství</h2><span id="secrets-progress">0/12</span><button type="button" class="secrets-close" popovertarget="secrets-panel" popovertargetaction="hide" aria-label="Zavřít tajemství">✕</button></div>
+    <div class="secrets-meter" aria-hidden="true"><i></i></div>
+    <ul class="secrets-list" id="secrets-list" role="list"></ul>
+    <p class="secrets-foot">// Nápovědy jsou schválně jen napůl. Ukládá se to jen v tomhle prohlížeči.</p>
+  </div>
+  <div class="notices" id="notices">
+    <div id="toast" role="status" class="toast"></div>
+    <p class="vh" id="unlock-live" role="status"></p>
+  </div>
   <noscript><div class="noscript-note">Pro celý úvodní text, živé údaje a přepínání motivů zapni JavaScript.</div></noscript>
 </body>
 </html>
