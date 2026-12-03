@@ -62,6 +62,7 @@
   function help() {
     print('Dostupné příkazy:');
     table(Object.entries(commands).map(([name, command]) => [[command.usage || name, 't-acc'], command.info]), 't-help');
+    print(['Stačí napsat i jen název sítě (třeba steam) a odkaz je ve schránce.', 't-dim']);
     print(['Tab doplní příkaz, ↑ ↓ listují historií, Ctrl+L vyčistí. Pár příkazů tu schválně chybí.', 't-dim']);
   }
   function ls(args) {
@@ -130,6 +131,19 @@
     window.open(link.url, '_blank', 'noopener');
     print(['otevírám ', 't-dim'], [link.target, 't-str'], ['…', 't-dim']);
   }
+  // copy <síť> nebo jen název sítě: odkaz do schránky, u Discordu jméno.
+  async function copy(args) {
+    const names = links.map(link => link.name).join(', ');
+    if (!args[0]) { print(['copy: ', 't-err'], 'co? Zkus ', [names, 't-acc'], '.'); return; }
+    const name = normalize(args[0]);
+    if (!links.some(link => link.name === name)) { print(['copy: ', 't-err'], `${args[0]} neznám. Mám `, [names, 't-acc'], '.'); return; }
+    const line = print(['kopíruju…', 't-dim']);
+    const result = await window.siteActions?.copyLink(name);
+    line.replaceChildren();
+    if (!result) fill(line, [['copy: ', 't-err'], 'kopírování teď nejde.']);
+    else if (result.ok) fill(line, [['✓ ', 't-ok'], result.discord ? 'Discord jméno je ve schránce: ' : `Odkaz na ${result.label} je ve schránce: `, [result.value, 't-str']]);
+    else fill(line, [['Schránka není dostupná. ', 't-err'], 'Zkopíruj si to ručně: ', [result.value, 't-str']]);
+  }
   function whoami() {
     const [first, ...aliases] = config.rotatingNames.length ? config.rotatingNames : [config.name];
     print([first.toLocaleLowerCase('cs'), 't-str']);
@@ -171,6 +185,7 @@
     cat: { usage: 'cat <soubor>', info: 'vypíše soubor (zkus about.md)', args: () => files, run: cat },
     cd: { usage: 'cd <sekce>', info: 'skočí na sekci webu', args: () => Object.keys(places), run: cd },
     open: { usage: 'open <síť>', info: 'otevře odkaz v nové kartě', args: () => links.map(link => link.name), run: open },
+    copy: { usage: 'copy <síť>', info: 'zkopíruje odkaz (u discordu jméno)', args: () => links.map(link => link.name), run: copy },
     whoami: { info: 'kdo jsem', run: whoami },
     status: { info: 'co zrovna dělám', run: status },
     theme: { usage: 'theme <motiv>', info: 'violet, aurora nebo sunset', args: () => themes, run: theme },
@@ -181,6 +196,7 @@
   };
   const aliases = {
     pomoc: 'help', napoveda: 'help', '?': 'help', dir: 'ls', type: 'cat', otevri: 'open', stav: 'status',
+    cp: 'copy', kopirovat: 'copy', zkopirovat: 'copy', kopiruj: 'copy', zkopiruj: 'copy',
     motiv: 'theme', datum: 'date', cas: 'date', historie: 'history', secrets: 'tajemstvi', achievements: 'tajemstvi', cls: 'clear',
   };
 
@@ -310,6 +326,7 @@
     const name = normalize(word);
     const command = commands[name] || commands[aliases[name]];
     if (command) command.run(args, value);
+    else if (links.some(link => link.name === name)) copy([name]);
     else if (Object.hasOwn(hidden, name)) hidden[name](args, value);
     else print(['bash: ', 't-err'], `${word}: příkaz nenalezen. `, ['Zkus help.', 't-dim']);
   }
@@ -326,7 +343,7 @@
     const current = parts[parts.length - 1];
     let candidates, prefix;
     if (parts.length === 1) {
-      candidates = Object.keys(commands).filter(name => name.startsWith(normalize(current)));
+      candidates = [...Object.keys(commands), ...links.map(link => link.name)].filter(name => name.startsWith(normalize(current)));
       prefix = '';
     } else {
       const word = normalize(parts[0]);
