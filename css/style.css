@@ -366,6 +366,37 @@ a.favorite-card:hover .favorite-link, a.favorite-card:focus-visible .favorite-li
 .si-note::before { content: "# "; }
 .cmd-idle { padding: 10px 20px 0 !important; }
 .term-caret { display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: var(--text); animation: caret 1.05s steps(1) infinite; }
+.ls li { transition: opacity .25s, translate .25s; }
+.ls li.is-wiped { opacity: 0; translate: -14px 0; }
+
+/* Živý terminál (terminal.js): výstup nad řádkem s promptem. */
+.term-output { padding: 0 20px; font-size: 13px; }
+.term-output:not(:empty) { padding-top: 10px; }
+.term-output p { white-space: pre-wrap; overflow-wrap: anywhere; min-height: calc(var(--lh) * 1em); }
+.term-output .t-prompt { color: var(--ok); font-weight: 700; }
+.t-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 2.5ch; }
+.t-table > span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-help { padding-left: 2ch; }
+.t-neo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 3ch; margin: 4px 0; }
+.t-art { margin: 0; font: inherit; line-height: 1.35; color: var(--accent); font-variant-ligatures: none; }
+.t-acc { color: var(--accent); }
+.t-fn { color: var(--secondary); }
+.t-str { color: var(--str); }
+.t-num { color: var(--num); font-weight: 700; }
+.t-punc { color: var(--punc); }
+.t-ok { color: var(--ok); }
+.t-warn { color: var(--warn); }
+.t-err { color: var(--err); }
+.t-dim { color: var(--dim); }
+.t-faint { color: var(--faint); }
+.t-com { color: var(--dim); font-style: italic; }
+.term-form { display: flex; align-items: center; gap: 1ch; margin: 6px 8px 0; padding: 4px 12px; font-size: 13px; border-left: 2px solid transparent; transition: background-color .15s, border-color .15s; }
+.term-form:focus-within { background: rgba(var(--accent-rgb), .06); border-left-color: var(--accent); }
+.term-form .prompt { flex-shrink: 0; cursor: text; }
+.term-form.is-vim .prompt { color: var(--text); }
+.term-input { flex: 1; min-width: 0; padding: 4px 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; caret-color: var(--accent); caret-shape: block; }
+.term-input::placeholder { color: var(--dim); opacity: 1; }
+.term-input:focus::placeholder { color: transparent; }
 
 /* ===== Nastavení motivu ===== */
 .settings { padding-top: 40px; }
@@ -401,6 +432,8 @@ footer { display: flex; align-items: center; gap: 16px; width: min(var(--page), 
 }
 .sb-item { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px; min-width: 0; }
 .sb-item[hidden] { display: none; }
+/* Smršťují se jen proměnlivé údaje (stav, hra, hudba); tlačítka a značky mají pevnou šířku. */
+.sb-item:not(.sb-seg) { flex-shrink: 0; }
 .sb-branch, .sb-level { font-weight: 700; }
 .sb-seg { overflow: hidden; text-overflow: ellipsis; }
 #sb-status::before { content: "●"; }
@@ -411,9 +444,51 @@ footer { display: flex; align-items: center; gap: 16px; width: min(var(--page), 
 #sb-music { flex-shrink: 1; }
 #sb-music::before { content: "♪"; }
 .sb-spacer { flex: 1; }
-.sb-cmd { font-weight: 700; }
-.sb-cmd:hover { background: rgba(0, 0, 0, .12); }
-.sb-cmd:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+.sb-cmd, .sb-secrets { font-weight: 700; }
+.sb-cmd:hover, .sb-secrets:hover { background: rgba(0, 0, 0, .12); }
+.sb-cmd:focus-visible, .sb-secrets:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+.sb-secrets { gap: 5px; font-variant-numeric: tabular-nums; }
+.sb-secrets.is-complete { background: rgba(0, 0, 0, .18); }
+.sb-secrets.is-new .sb-star { animation: star-pop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes star-pop { 0% { transform: scale(.2) rotate(-120deg); } 70% { transform: scale(1.35); } 100% { transform: none; } }
+
+/* ===== Panel tajemství (achievementy) nad stavovým řádkem ===== */
+.secrets-panel {
+  display: none; position: fixed; inset: auto 12px calc(var(--bar) + 10px) auto; margin: 0; padding: 0;
+  width: min(430px, calc(100% - 24px)); max-height: min(72vh, 600px); overflow-y: auto; overscroll-behavior: contain;
+  font-size: 13px; color: var(--text); background: var(--bg-3); border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  scrollbar-width: thin; scrollbar-color: var(--line-2) transparent;
+}
+.secrets-panel:popover-open { display: block; animation: panel-in .2s ease-out; }
+.secrets-panel.is-open { display: block; z-index: 90; }
+@keyframes panel-in { from { opacity: 0; translate: 0 10px; } }
+.secrets-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 14px;
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); background: var(--bg-3); border-bottom: 1px solid var(--line);
+}
+.secrets-head h2 { color: var(--text); font-weight: 500; border-bottom: 1px solid var(--accent); }
+#secrets-progress { margin-left: auto; color: var(--num); font-weight: 700; letter-spacing: 0; }
+.secrets-close { width: 26px; height: 26px; color: var(--dim); }
+.secrets-close:hover { color: var(--text); background: var(--bg-hover); }
+.secrets-meter {
+  position: relative; height: 8px; margin: 14px 14px 6px;
+  background: repeating-linear-gradient(90deg, rgba(var(--text-rgb), .12) 0 calc(100% / var(--segments, 12) - 3px), transparent 0 calc(100% / var(--segments, 12)));
+}
+.secrets-meter i {
+  position: absolute; inset: 0; clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0);
+  background: repeating-linear-gradient(90deg, var(--warn) 0 calc(100% / var(--segments, 12) - 3px), transparent 0 calc(100% / var(--segments, 12)));
+}
+.secrets-list { list-style: none; margin: 0; padding: 4px 0; }
+.secret { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 12px; padding: 8px 14px; }
+.secret + .secret { border-top: 1px dashed var(--line); }
+.secret-mark { font-weight: 800; color: var(--faint); }
+.secret.is-found .secret-mark { color: var(--ok); }
+.secret b { display: block; font-weight: 700; color: var(--dim); }
+.secret.is-found b { color: var(--str); }
+.secret small { display: block; font-size: 12px; color: var(--dim); }
+.secret:not(.is-found) small { font-style: italic; }
+.secret:not(.is-found) small::before { content: "// "; }
+.secrets-foot { padding: 10px 14px 12px; font-size: 12px; font-style: italic; color: var(--dim); border-top: 1px solid var(--line); }
 
 /* ===== Paleta příkazů ===== */
 dialog {
@@ -442,9 +517,26 @@ dialog::backdrop { background: rgba(5, 6, 10, .6); }
 .dialog-footer { display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--dim); }
 .dialog-footer kbd { margin-right: 3px; }
 
-/* ===== Oznámení ===== */
+/* ===== Oznámení: toast a pod ním odemčená tajemství ===== */
+.notices {
+  position: fixed; z-index: 100; right: 16px; bottom: calc(var(--bar) + 14px); width: min(420px, calc(100% - 32px));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none;
+}
+.unlock {
+  width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 12px 16px 12px 14px; font-size: 13px;
+  background: var(--bg-3); border: 1px solid var(--line-2); border-left: 3px solid var(--warn); box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  animation: unlock-in .4s cubic-bezier(.2, .9, .3, 1) both;
+}
+.unlock.is-leaving { animation: unlock-out .3s ease-in both; }
+.unlock-icon { font-size: 18px; line-height: 1.25; color: var(--warn); animation: star-pop .7s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
+.unlock-body { display: flex; flex-direction: column; min-width: 0; }
+.unlock-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--warn); }
+.unlock-title { font-size: 14px; font-weight: 800; color: var(--text); }
+.unlock-text { color: var(--dim); }
+@keyframes unlock-in { from { opacity: 0; transform: translateX(32px); } }
+@keyframes unlock-out { to { opacity: 0; transform: translateX(24px); } }
 .toast {
-  position: fixed; z-index: 100; right: 16px; bottom: calc(var(--bar) + 14px); max-width: min(420px, calc(100% - 32px));
+  position: relative; max-width: 100%;
   padding: 12px 16px 12px 40px; font-size: 13px; background: var(--bg-3); border: 1px solid var(--line-2); border-left: 3px solid var(--accent);
   box-shadow: 0 12px 32px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s;
 }
@@ -560,8 +652,15 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
   footer { flex-wrap: wrap; gap: 10px 12px; }
   .footer-eof { flex-basis: calc(100% - 40px); }
   .sb-branch, .sb-enc, .sb-level, #sb-game { display: none; }
-  .toast { left: 16px; right: 16px; max-width: none; }
+  .notices { left: 16px; right: 16px; width: auto; align-items: stretch; }
+  .term-output { padding: 0 14px; font-size: 12px; }
+  .term-form { margin: 6px 4px 0; padding: 4px 10px; font-size: 12px; }
+  .secrets-panel { inset: auto 8px calc(var(--bar) + 8px) 8px; width: auto; }
   .build-log { font-size: 12px; }
+}
+/* Dotykové displeje: písmo v políčku aspoň 16 px, jinak iOS při psaní stránku přiblíží. */
+@media (pointer: coarse) {
+  .term-input { font-size: 16px; }
 }
 @media (max-width: 400px) {
   .hero-now-label { display: none; }

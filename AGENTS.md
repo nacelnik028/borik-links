@@ -1,6 +1,20 @@
 # Kontext projektu pro další chaty
 
-Poslední aktualizace: 1. 12. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
+Poslední aktualizace: 3. 12. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
+
+## Páté kolo: živý terminál a tajemství — 3. 12. 2026
+
+Uživatel se ptal, co dál vylepšit. Z návrhů (terminál, nápověda jako v editoru, minimapa, achievementy, drobnosti jako Ř/Sl ve stavovém řádku, mazání názvu skladby backspacem, rozsypání odkazů, 404, vlastní hosting písma) vybral **terminál a achievementy**. Ostatní návrhy zůstávají jako možné další kolo.
+
+- **Terminál (`js/terminal.js`):** pod výpisem `ls -la` v `#links` je `#term-output` (`role="log"`) a `form#term-form` s `#term-prompt` a `#term-input`. Statický řádek `.cmd-idle` s kurzorem zůstává v HTML jako náhrada bez JS; skript ho odebere a formulář odkryje. Příkazy v nápovědě: `help`, `ls [-la]`, `cat <soubor>` (vit.ts, about.md, top3.json, links.sh, settings.json; `.tajemstvi` odmítne), `cd <sekce>` (`~`, vit, about, top3, links, settings; sekce nastavení dostala `id="settings"`), `open <síť>` (sítě se čtou z `.ls .si` v HTML), `whoami`, `status`, `theme <motiv>` (volá `siteActions.setTheme` s místem, takže jde o ruční volbu), `date`, `history`, `tajemstvi`, `clear`. České aliasy bez diakritiky (pomoc, motiv, datum, stav, historie…). Schované příkazy nejsou v nápovědě ani v doplňování: `sudo` (+ `sudo rm -rf /` s animovaným „mazáním“ odkazů `.ls li.is-wiped`), `rm`, `vim`/`vi`/`nvim` (režim s promptem `:` dokud nepadne `:q` apod.), `nano`, `emacs`, `42`, `kafe`, `ahoj`, `exit`, `ping`, `pwd`, `uname`, `echo`, `git status`, `build`/`make`/`npm`, `matrix`/`rain`, `klid`/`calm`, `neofetch`. Tab doplňuje příkazy a argumenty (prázdný řádek nebo nic k doplnění = Tab normálně posune fokus), šipky historie (50 položek, jen v paměti), Ctrl+L, Ctrl+C (bez výběru přeruší, s výběrem kopíruje), Esc vymaže řádek. Výstup jen přes `textContent`, nejvýš 120 prvků. Po `cd` se stránka nevrací k promptu (`navigated`). API `window.siteTerminal` (`focus()`, `run(text)`). Na dotykových zařízeních má políčko 16 px (iOS jinak přibližuje).
+- **Tajemství (`js/achievements.js`):** 12 položek s `id`, `title`, `text`, `hint` (texty bez rodu): eof, terminal, avatar, konami, sudo, rmrf, vim, answer (42), teapot (kafe), neofetch, themes (všechny tři motivy; výchozí motiv při návštěvě se počítá, `borik-themes-seen`), night (pražský čas 0:00–3:59). Uložení `borik-secrets` (JSON pole), synchronizace mezi kartami přes událost `storage`. API `window.siteAchievements` (`unlock(id)` vrací true jen při prvním objevu, `open()`, `has()`, `count`, `total`, `list()`). Odemykají je terminal.js, paleta v app.js (sudo, 42, kafe, neofetch), interactions.js (avatar, Konami) a samotný modul (eof přes IntersectionObserver na `.footer-eof`, night, themes přes `themepick`). Po všech dvanácti oznámení „Všechno nalezeno“ a `siteSeason.party()` (konfety bez toastu, nová metoda v sky.js).
+- **Zobrazení:** tlačítko `#sb-secrets` ve stavovém řádku (`★ n/12`, `popovertarget="secrets-panel"`, při objevu hvězdička poskočí, po dokončení `.is-complete`). Panel `#secrets-panel` je nativní popover nad stavovým řádkem (bez Popover API náhrada třídou `.is-open`, Esc a klik mimo). Oznámení `.unlock` vyjíždějí v kontejneru `#notices` (vpravo dole, na mobilu přes šířku), kam se přesunul i `#toast`; toast už není `position: fixed` sám o sobě. Víc objevů najednou se řadí s rozestupem 450 ms, nejvýš tři najednou, každé 4,8 s. Čtečce je hlásí skrytý `#unlock-live`. Ve stavovém řádku se smršťují jen `.sb-seg`, ostatní položky mají `flex-shrink: 0` (jinak se na 390 px ořezávalo Ctrl K).
+- **Paleta:** nové položky „Otevřít terminál“ (`data-run="terminal"`) a „Nalezená tajemství“ (`data-run="secrets"`) před „Zpět nahoru“. Toast po pěti kliknutích na avatar už neříká „Našel jsi tajemství“ (to teď hlásí oznámení).
+- **Konami** se nepočítá, když je fokus v `input` nebo `textarea` (šipky v terminálu slouží historii).
+
+Ověření: headless Edge přes Python Playwright, simulovaný WebSocket se Spotify, simulované odpovědi obou funkcí TOP 3, `page.clock.set_system_time` (15:30 a 1:30 pražského času). Ověřeno: všechny příkazy z nápovědy, Tab (příkaz, argument, více možností, prázdný řádek pustí fokus dál), historie, Ctrl+L, echo s HTML jako text, neznámý příkaz, `open` (zachycené `window.open`), `cd about` doroluje na sekci, `sudo rm -rf /` (mazání a návrat odkazů, v klidném režimu hned), vim a útěk, odemčení všech 12 tajemství včetně noci a dokončení s konfetami, Konami v políčku ignorován, panel (otevření, 12 řádků, Esc, návrat fokusu na tlačítko), paleta otevře panel i terminál, uložení po reloadu. Šířky 1440, 850, 660, 390 a 360 px × tři motivy × běžný a klidný režim s výstupem terminálu a otevřeným panelem bez vodorovného přetékání a s panelem uvnitř okna. Konzole bez chyb. Celkem 79/79 kontrol. Prohlédnuty screenshoty desktopu (help, rm -rf, vim, neofetch, panel, dokončení) a 390 / 360 px. Prošlo 18 Node testů, build, `node --check` a `git diff --check`.
+
+Neověřeno: Firefox a Safari (Popover API, `caret-shape`), skutečný telefon a softwarová klávesnice, čtečka obrazovky u výstupu terminálu a oznámení, `window.open` z `open` při blokování vyskakovacích oken.
 
 ## Čtvrté kolo: web jako zdroják — 1. 12. 2026
 
@@ -87,8 +101,10 @@ Osobní český web Víta (Boříka), značka `borik.space`: představení, hudb
 | `js/effects.js` | Plátno `#fx-canvas` pro sníh z hvězdiček a déšť kódu, panel buildu `.build-log`. |
 | `js/sky.js` | Nebe podle denní doby v Praze (východ a západ slunce, fáze, barvy záře a pozadí) a sezónní efekty (sníh, ohňostroj, konfety). |
 | `js/interactions.js` | Stín lišty, aktivní záložka, příjezd sekcí, odpočet čísel, easter eggy (avatar, Konami). |
+| `js/achievements.js` | Tajemství (achievementy): seznam, `borik-secrets`, oznámení `.unlock` v `#notices`, panel `#secrets-panel` a tlačítko `#sb-secrets`. |
+| `js/terminal.js` | Živý terminál pod odkazy: příkazy, schované příkazy, historie, doplňování Tabem. |
 
-Skripty se načítají přes `defer` v pořadí config → app → top-three → presence → effects → interactions → sky. `app.js` poskytuje ostatním `window.siteStorage`, `window.siteCalm`, `window.siteBirthday`, `window.siteTicker.set(klíč, text)`, `window.siteActions` (toast, setTheme, toggleCalm, toggleEffects, openMenu) a události `motionchange`, `themechange`, `themepick` a `minutechange`; `sky.js` vysílá `skychange`. `effects.js` poskytuje `window.siteEffects` (`rain()`, `build()`, `setSnow()`, `snowing`; v klidném režimu `rain` a `build` vrací `false`). Zachovej potřebné ID elementů při změně HTML, nebo současně uprav jejich použití v JS.
+Skripty se načítají přes `defer` v pořadí config → app → top-three → presence → effects → achievements → terminal → interactions → sky. `app.js` poskytuje ostatním `window.siteStorage`, `window.siteCalm`, `window.siteBirthday`, `window.siteTicker.set(klíč, text)`, `window.siteActions` (toast, setTheme, toggleCalm, toggleEffects, openMenu) a události `motionchange`, `themechange`, `themepick` a `minutechange`; `sky.js` vysílá `skychange`. `effects.js` poskytuje `window.siteEffects` (`rain()`, `build()`, `setSnow()`, `snowing`; v klidném režimu `rain` a `build` vrací `false`). Zachovej potřebné ID elementů při změně HTML, nebo současně uprav jejich použití v JS.
 
 ## Obsah a rozložení
 
@@ -96,7 +112,7 @@ Skripty se načítají přes `defer` v pořadí config → app → top-three →
 2. `#hero` (`vit.ts`): kód s psaným jménem, řádka „právě teď“, slogan, tlačítka a náhled Discord avataru.
 3. `#about` (`about.md`): bio vlevo, Spotify a aktuální aktivita v pravém sloupci, pod nimi stavový pás.
 4. `#top-three`: „Moje top 3“, panely Hry a Interpreti / kapely vedle sebe, na mobilu pod sebou.
-5. `#links`: Instagram, GitHub, Steam, Discord, Spotify, TikTok.
+5. `#links`: Instagram, GitHub, Steam, Discord, Spotify, TikTok; pod výpisem živý terminál.
 6. Volba motivu (`settings.json`) a patička s klidným režimem.
 
 Aktuální hry v pořadí: Kingdom Come: Deliverance II, Cyberpunk 2077, RimWorld. Interpreti: Connor Kauffman, Bohnes, Autumn Kings. Všech šest položek má lokální obrázek a prázdný popis a URL. Zdroj pravdy je `config.js`; sociální URL jsou přímo v `index.html` a nejsou automaticky odvozené z konfigurace.
@@ -106,8 +122,8 @@ Aktuální hry v pořadí: Kingdom Come: Deliverance II, Cyberpunk 2077, RimWorl
 ## Ovládání a živá data
 
 - Motivy: `violet`, `aurora`, `sunset`; uložená volba přebíjí `defaultTheme`.
-- LocalStorage klíče: `borik-theme` (jen ruční volba), `borik-theme-pick`, `borik-calm`, `borik-intro` (úvodní sekvence už proběhla), `borik-tune`, `borik-fx`, `borik-sky`, `borik-season`, `_lo` (čas posledního online stavu zaznamenaného tímto prohlížečem), `borik-top-three-v2-*`. Přístup k úložišti je ošetřen pro případ blokování.
-- Ctrl+K / Cmd+K přepíná nativní dialog, Esc jej zavře. Dialog nabízí kotvy, kopírování Discordu, motivy, barvy podle hudby, klidný režim, build, déšť kódu, CRT efekt, barvy podle denní doby a sezónní efekty.
+- LocalStorage klíče: `borik-theme` (jen ruční volba), `borik-theme-pick`, `borik-calm`, `borik-intro` (úvodní sekvence už proběhla), `borik-tune`, `borik-fx`, `borik-sky`, `borik-season`, `borik-secrets` (nalezená tajemství), `borik-themes-seen` (vyzkoušené motivy), `_lo` (čas posledního online stavu zaznamenaného tímto prohlížečem), `borik-top-three-v2-*`. Přístup k úložišti je ošetřen pro případ blokování.
+- Ctrl+K / Cmd+K přepíná nativní dialog, Esc jej zavře. Dialog nabízí kotvy, kopírování Discordu, motivy, barvy podle hudby, klidný režim, build, déšť kódu, CRT efekt, barvy podle denní doby, sezónní efekty, terminál a nalezená tajemství.
 - Čas se zobrazuje pro `Europe/Prague`; věk se počítá z narozenin v konfiguraci podle data prohlížeče.
 - Klidný režim i `prefers-reduced-motion` omezují pohyb. Systémové omezení pohybu nelze tlačítkem přebít. Animace reagují na skrytí karty, vlastní kurzor na jemný ukazatel.
 - Lanyard: `wss://api.lanyard.rest/socket`, odběr podle `discordId`, heartbeat, timeout 12 s a opakování spojení s prodlevou rostoucí od 3 do 30 s.

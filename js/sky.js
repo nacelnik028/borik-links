@@ -229,6 +229,8 @@
     },
     fireworks() { toast(fireworks(7000) ? 'Ohňostroj!' : 'V klidném režimu se nestřílí.'); },
     confetti() { toast(confetti() ? 'Konfety!' : 'V klidném režimu konfety zůstávají v krabici.'); },
+    // Tichá sprška konfet bez oznámení (všechna tajemství nalezena); v klidném režimu vrací false.
+    party: () => confetti(),
   };
   window.addEventListener('resize', () => { if (overlay.isConnected) sizeOverlay(); });
   window.addEventListener('motionchange', () => { if (window.siteCalm) stopOverlay(); applySky(); checkSeason(); });

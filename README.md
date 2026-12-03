@@ -40,6 +40,8 @@ Po uložení obnov stránku. Texty se vykreslují jako text, HTML do konfigurace
 - `js/effects.js` – sníh z hvězdiček, déšť kódu a výpis buildu (easter eggy).
 - `js/sky.js` – barvy podle denní doby v Praze (východ a západ slunce) a sezónní efekty: sníh, ohňostroj, konfety.
 - `js/interactions.js` – aktivní záložka podle scrollu, příjezd sekcí, odpočet čísel a easter eggy.
+- `js/terminal.js` – živý terminál pod odkazy: příkazy, historie, doplňování Tabem a schované příkazy.
+- `js/achievements.js` – tajemství (achievementy): seznam, uložení v prohlížeči, oznámení a panel ve stavovém řádku.
 
 ## Ovládání
 
@@ -57,7 +59,11 @@ Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. 
 
 Odkazy jsou výpis `ls -la ~/odkazy` v terminálu: každý řádek je jedna síť, cíl a krátký komentář. Barvu ikony a zvýraznění řádku změníš v `index.html` v atributu `style="--brand: R, G, B"`.
 
-Rychlé menu je příkazová paleta: stačí psát (třeba „motiv“, „build“ nebo „odkazy“), šipkami vybrat a potvrdit Enterem. Pár příkazů je schovaných (třeba „sudo“, „neofetch“, „sníh“, „ohňostroj“, „konfety“). Pětkrát rychle klikni na avatar (déšť kódu) nebo zadej Konami kód (build v terminálu). Jedno kliknutí na avatar otevře Discord profil.
+Pod výpisem se dá do terminálu psát. `help` ukáže příkazy (`ls`, `cat about.md`, `cd about`, `open github`, `whoami`, `status`, `theme aurora`, `date`, `history`, `tajemstvi`, `clear`). Tab doplňuje příkazy i názvy souborů a sítí, šipky listují historií, Ctrl+L vyčistí, Ctrl+C přeruší. Pár příkazů v nápovědě schválně chybí. Sítě pro `open` se berou přímo z odkazů v `index.html`, takže nová síť v seznamu funguje i v terminálu.
+
+Tajemství (achievementy): web schovává 12 tajemství, třeba Konami kód, pět kliknutí na avatar nebo schované příkazy v terminálu. Počet nalezených je ve stavovém řádku u hvězdičky; kliknutím se otevře panel s nalezenými tajemstvími a nápovědami k ostatním. Po objevu vyjede vpravo dole oznámení, po nalezení všech spadnou konfety. Postup se ukládá jen v prohlížeči (`borik-secrets`, vyzkoušené motivy v `borik-themes-seen`). Seznam, názvy a nápovědy jsou na začátku `js/achievements.js`.
+
+Rychlé menu je příkazová paleta: stačí psát (třeba „motiv“, „build“ nebo „odkazy“), šipkami vybrat a potvrdit Enterem. Najdeš v ní i „Otevřít terminál“ a „Nalezená tajemství“. Pár příkazů je schovaných (třeba „sudo“, „neofetch“, „sníh“, „ohňostroj“, „konfety“). Pětkrát rychle klikni na avatar (déšť kódu) nebo zadej Konami kód (build v terminálu); v políčku terminálu se Konami kód nepočítá. Jedno kliknutí na avatar otevře Discord profil.
 
 Výchozí stav je klidný. Řádky a záři starého monitoru zapneš příkazem „CRT efekt“; volba se uloží (`borik-fx`).
 
