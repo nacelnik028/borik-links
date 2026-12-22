@@ -174,6 +174,7 @@
   let enabled = requested === 'off' ? false : storage?.get('borik-day') !== 'off';
   const preview = requested && requested !== 'off' ? previewTheme(requested) : null;
   let current = null, renderedKey = '';
+  root.classList.toggle('day-preview', Boolean(preview)); // náhled ukáže vzor, i když zrovna sněží
 
   function render() {
     const theme = enabled ? (preview || themeFor(today())) : null;

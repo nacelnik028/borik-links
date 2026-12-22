@@ -132,26 +132,6 @@
     onceVisible([...document.querySelectorAll('[data-reveal]')], element => element.classList.add('is-inview'), .12);
   }
 
-  // Nadpisy sekcí se při příjezdu dopíšou znak po znaku. Šířka roste v krocích po jednom znaku (CSS steps),
-  // text je celou dobu v DOM, takže ho čtečka i odkazy přes aria-labelledby mají kompletní.
-  const titles = [...document.querySelectorAll('.file-title')];
-  if (titles.length && !window.siteCalm && 'IntersectionObserver' in window) {
-    titles.forEach(title => {
-      const text = title.textContent.trim();
-      const inner = document.createElement('span');
-      inner.className = 'tt'; inner.textContent = text;
-      title.replaceChildren(inner);
-      title.style.setProperty('--chars', String([...text].length));
-    });
-    root.classList.add('title-type');
-    onceVisible(titles, title => {
-      title.classList.add('is-typing');
-      title.querySelector('.tt').addEventListener('animationend', () => {
-        title.classList.remove('is-typing'); title.classList.add('is-typed');
-      }, { once: true });
-    }, .6);
-  }
-
   // Čísla: pořadí favoritů se odpočítá, věk se dopočítá nahoru.
   function countTo(element, from, to, duration, format) {
     if (window.siteCalm) { element.textContent = format(to); return; }

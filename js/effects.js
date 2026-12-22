@@ -33,8 +33,10 @@
     if (!ctx || frame || document.hidden || window.siteCalm || !busy()) return;
     last = performance.now(); frame = requestAnimationFrame(step);
   }
+  // Sníh padá za obsahem, déšť kódu přes něj: plátno je vepředu jen po dobu deště.
+  const setFront = on => canvas.classList.toggle('is-front', on);
   function stop() {
-    cancelAnimationFrame(frame); frame = 0;
+    cancelAnimationFrame(frame); frame = 0; setFront(false);
     ctx?.clearRect(0, 0, width, height);
   }
   function step(time) {
@@ -70,7 +72,7 @@
           ctx.fillText(column.glyphs[index], column.x, y);
         }
       }
-      if (!raining && columns.every(column => column.y > height + column.length * size)) columns = [];
+      if (!raining && columns.every(column => column.y > height + column.length * size)) { columns = []; setFront(false); }
     }
     if (busy()) frame = requestAnimationFrame(step);
     else stop();
@@ -128,7 +130,7 @@
           glyphs: Array.from({ length }, () => rainGlyphs[Math.floor(Math.random() * rainGlyphs.length)]) };
       });
       rainUntil = performance.now() + duration;
-      start();
+      setFront(true); start();
       return true;
     },
     build,
@@ -136,6 +138,7 @@
     setSnow(on) {
       if (snowing === Boolean(on)) return;
       snowing = Boolean(on); seedSnow();
+      document.documentElement.classList.toggle('is-snowing', snowing); // CSS při sněžení schová mřížku i vzor tématu dne
       if (snowing) start(); else if (!busy()) stop();
     },
   };

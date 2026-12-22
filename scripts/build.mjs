@@ -1,4 +1,5 @@
 // Publikuje jen veřejné soubory; přístupové údaje a serverový kód zůstávají mimo dist.
+import { existsSync } from 'node:fs';
 import { cp, mkdir, rm, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, resolve, extname } from 'node:path';
@@ -26,6 +27,7 @@ async function copyPublic(directory, extensions) {
 }
 await copyPublic('css', ['.css']);
 await copyPublic('js', ['.js']);
-await copyPublic('assets', ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg', '.ico', '.woff', '.woff2']);
+// Složka assets je volitelná; prázdnou Git neukládá.
+if (existsSync(new URL('assets/', root))) await copyPublic('assets', ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg', '.ico', '.woff', '.woff2']);
 await checkPublic(output);
 console.log('Veřejné soubory jsou připravené v dist.');

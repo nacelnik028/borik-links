@@ -6,9 +6,9 @@ window.SITE_CONFIG = {
   greeting: 'Ahojkyy, já jsem',
   rotatingNames: ['Vít', 'Bořík', 'nacelnik028'],
   tagline: 'Hudba, hry a něco o mně.',
-  bio: `Ahojkyy, já jsem **Vít** a momentálně studuji střední školu. Je mi **{age} let**.
+  bio: `Je mi **{age} let** a momentálně studuji střední školu.
 
-  Miluji poslouchání **hudby** a rád hraju **hry**. Nejraději poslouchám hudební žánry **rock**, **rock-pop**, **metal** a **alternativní rock**, ale někdy si pustím i **white girl music** nebo **lofi**.
+  Miluji poslouchání **hudby** a rád hraju **hry**. Nejraději poslouchám hudební žánry rock, rock-pop, metal a alternativní rock, ale někdy si pustím i white girl music nebo lofi.
 
   Jsem přátelský a společenský člověk, rád se učím nové věci. Ale taky jsem docela líný.`,
   birthday: '2010-02-01', // RRRR-MM-DD; věk se mění automaticky.

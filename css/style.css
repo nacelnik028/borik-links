@@ -63,8 +63,12 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border: 1px solid var(--line
 .skip-link:focus { top: 8px; }
 .noscript-note { padding: 16px; text-align: center; color: var(--dim); }
 
-/* ===== Plátno pro sníh, déšť kódu a dočasné efekty ===== */
-#fx-canvas { position: fixed; inset: 0; z-index: 55; width: 100%; height: 100%; pointer-events: none; }
+/* ===== Plátno pro sníh (za obsahem), déšť kódu (přes obsah) a dočasné efekty ===== */
+#fx-canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+#fx-canvas.is-front { z-index: 55; }
+/* Na pozadí jen jedna vrstva: když sněží, mřížka i vzor tématu dne ustoupí. */
+html.is-snowing body { background-image: none; }
+html.is-snowing:not(.day-preview) .day-theme { display: none; }
 .fx-overlay { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
 /* ===== Lišta se záložkami ===== */
@@ -112,12 +116,6 @@ main { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
 .file-path b { font-weight: 500; color: var(--text); }
 .file-title { margin-bottom: 24px; font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 .file-title::before { content: attr(data-prefix) " "; color: var(--accent); font-weight: 500; }
-/* Psaní nadpisu při příjezdu (interactions.js obalí text do .tt a nastaví --chars). */
-.file-title .tt { display: inline-block; vertical-align: bottom; }
-html.title-type:not(.calm) .file-title:not(.is-typed) .tt { overflow: hidden; white-space: nowrap; max-width: 0; }
-html.title-type:not(.calm) .file-title.is-typing .tt { animation: title-type calc(var(--chars) * 55ms) steps(var(--chars), end) forwards; }
-@keyframes title-type { to { max-width: calc(var(--chars) * (1ch - .02em)); } }
-html.title-type:not(.calm) .file-title.is-typing::after { content: ""; display: inline-block; width: .45em; height: .82em; margin-left: .06em; vertical-align: -.04em; background: var(--accent); animation: caret .6s steps(1) infinite; }
 
 /* Řádky kódu s čísly v okraji. */
 .code { counter-reset: ln; position: relative; padding-left: 58px; }
@@ -197,7 +195,7 @@ html.title-type:not(.calm) .file-title.is-typing::after { content: ""; display: 
 .sdot.offline { background: #6b7183; }
 
 /* ===== O mně: panely ===== */
-.bento-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+.bento-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 16px; }
 .panel { position: relative; background: var(--bg-2); border: 1px solid var(--line); min-width: 0; }
 .panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px;
@@ -264,7 +262,19 @@ html.title-type:not(.calm) .file-title.is-typing::after { content: ""; display: 
 .music-panel.is-playing .sound-wave i { animation: wave var(--bar-duration) steps(5) var(--bar-delay) infinite alternate; }
 @keyframes wave { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
-/* Discord aktivita */
+/* Vedle bia: bez aktivity na Discordu má Spotify víc místa, tak dostane větší obal; prázdný stav je uprostřed. */
+@media (min-width: 851px) {
+  .bento-grid:has(.activity-panel:not(.is-active)) .sp-body { grid-template-columns: 128px minmax(0, 1fr) auto; gap: 18px; }
+  .bento-grid:has(.activity-panel:not(.is-active)) .sp-art-link { width: 128px; height: 128px; }
+  .music-panel:not(.is-playing) .idle-state { margin-block: auto; }
+}
+
+/* Discord aktivita. Když nic neběží, zbude z panelu jediný řádek: název souboru a stav. */
+.activity-panel:not(.is-active) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 14px; background: var(--bg-3); font-size: 12px; }
+.activity-panel:not(.is-active) .panel-head { background: none; border-bottom: 0; }
+.activity-panel:not(.is-active) :is(.panel-meta, .cmd, .idle-mark, .idle-state p) { display: none; }
+.activity-panel:not(.is-active) .idle-state { padding: 0; min-width: 0; }
+.activity-panel:not(.is-active) .idle-state strong { font-weight: 400; color: var(--dim); }
 .act-card { display: flex; align-items: center; gap: 14px; padding: 12px 18px 20px; }
 .act-emoji { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; font-size: 22px; background: var(--bg-3); border: 1px solid var(--line-2); overflow: hidden; }
 .act-thumb { width: 100%; height: 100%; object-fit: cover; }
@@ -440,19 +450,20 @@ footer { display: flex; align-items: center; gap: 16px; width: min(var(--page), 
 }
 .sb-item { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px; min-width: 0; }
 .sb-item[hidden] { display: none; }
-/* Smršťují se jen proměnlivé údaje (stav, hra, hudba); tlačítka a značky mají pevnou šířku. */
-.sb-item:not(.sb-seg) { flex-shrink: 0; }
+/* Smršťuje se jen hra a hudba (s výpustkou); stav, čas, tlačítka a značky mají pevnou šířku. */
+.sb-item:not(#sb-game, #sb-music) { flex-shrink: 0; }
 .sb-branch, .sb-level { font-weight: 700; }
-.sb-seg { overflow: hidden; text-overflow: ellipsis; }
+.sb-seg { display: block; line-height: var(--bar); overflow: hidden; text-overflow: ellipsis; }
+.sb-seg::before { margin-right: 6px; }
 #sb-status::before { content: "●"; }
 #sb-status[data-value="online"]::before { color: #0b6b33; }
 #sb-status[data-value="nečinný"]::before { color: #8a5a00; }
 #sb-status[data-value="nerušit"]::before { color: #9b1416; }
 #sb-game::before { content: "▶"; }
-#sb-music { flex-shrink: 1; }
 #sb-music::before { content: "♪"; }
 .sb-spacer { flex: 1; }
 .sb-cmd, .sb-secrets { font-weight: 700; }
+.sb-menu { display: none; }
 .sb-cmd:hover, .sb-secrets:hover { background: rgba(0, 0, 0, .12); }
 .sb-cmd:focus-visible, .sb-secrets:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
 .sb-secrets { gap: 5px; font-variant-numeric: tabular-nums; }
@@ -645,7 +656,7 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
   .preview-body { grid-area: body; padding: 18px; border-right: 1px solid var(--line); }
   .avatar-core { width: 104px; height: 104px; }
   #av-fb { font-size: 44px; }
-  .bento-grid { grid-template-columns: minmax(0, 1fr); }
+  .bento-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .bio-panel { grid-row: auto; }
   .status-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .strip-value { font-size: 24px; }
@@ -673,7 +684,6 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
   .wordmark-text { display: none; }
   .tab { padding: 0 12px; gap: 6px; font-size: 12px; }
   .command-trigger { padding: 0 12px; }
-  .command-trigger kbd { display: none; }
   .bio-code { padding: 14px 16px 18px 46px; }
   .status-strip { grid-template-columns: minmax(0, 1fr); }
   .strip-cell + .strip-cell { border-left: 0; border-top: 1px solid var(--line); }
@@ -682,11 +692,12 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
   #top-three-groups { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .favorite-card { grid-template-columns: 22px auto minmax(0, 1fr); padding: 12px 14px; gap: 12px; }
   .favorite-link { grid-column: 3; justify-self: start; }
-  .si { grid-template-columns: 18px minmax(0, 1fr); gap: 2px 12px; padding: 8px 10px; }
-  .si-name { grid-column: 2; }
-  .si-arrow { display: none; }
-  .si-target { grid-column: 2; font-size: 12px; color: var(--dim); }
-  .si-note { grid-column: 2; margin-top: 0; }
+  /* Dva řádky: název s komentářem a pod nimi cíl bez dlouhých ID. */
+  .si { grid-template-columns: 18px auto minmax(0, 1fr); gap: 0 12px; padding: 8px 10px; }
+  .si-name { grid-area: 1 / 2; }
+  .si-arrow, .si-id { display: none; }
+  .si-target { grid-area: 2 / 2 / auto / -1; font-size: 12px; color: var(--dim); }
+  .si-note { grid-area: 1 / 3; margin-top: 0; overflow: hidden; text-overflow: ellipsis; }
   .terminal .cmd { padding: 14px 14px 6px; }
   .ls { padding: 0 4px; }
   footer { flex-wrap: wrap; gap: 10px 12px; }
@@ -701,6 +712,11 @@ html.presence-paused .sound-wave i, html.presence-paused .equalizer i, html.pres
 /* Dotykové displeje: písmo v políčku aspoň 16 px, jinak iOS při psaní stránku přiblíží. */
 @media (pointer: coarse) {
   .term-input { font-size: 16px; }
+}
+/* Bez klávesnice nemá zkratka Ctrl K smysl. */
+@media (max-width: 660px), (hover: none) and (pointer: coarse) {
+  .command-trigger kbd, .sb-key { display: none; }
+  .sb-menu { display: inline; }
 }
 @media (max-width: 400px) {
   .hero-now-label { display: none; }
