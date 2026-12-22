@@ -132,7 +132,7 @@
     onceVisible([...document.querySelectorAll('[data-reveal]')], element => element.classList.add('is-inview'), .12);
   }
 
-  // Čísla: pořadí favoritů se odpočítá, věk se dopočítá nahoru.
+  // Věk se dopočítá nahoru.
   function countTo(element, from, to, duration, format) {
     if (window.siteCalm) { element.textContent = format(to); return; }
     const start = performance.now();
@@ -144,12 +144,6 @@
     };
     requestAnimationFrame(step);
   }
-  onceVisible([...document.querySelectorAll('.favorite-group')], group => {
-    group.querySelectorAll('.favorite-rank').forEach((rank, index) => {
-      const target = Number(rank.textContent);
-      if (Number.isFinite(target)) countTo(rank, 9, target, 700 + index * 180, value => String(value).padStart(2, '0'));
-    });
-  }, .4);
   const ageYears = $('age-years');
   onceVisible([ageYears], () => countTo(ageYears, 0, Number(ageYears.dataset.count) || 0, 1100, String), .6);
 

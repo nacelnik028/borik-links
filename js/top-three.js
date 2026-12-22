@@ -27,7 +27,7 @@
       return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
     } catch { return null; }
   }
-  function createCard(entry, index, category, pendingText = 'Načítám…', share = 0) {
+  function createCard(entry, index, category, pendingText = 'Načítám…') {
     const title = typeof entry.title === 'string' ? entry.title.trim() : '';
     const url = title ? externalLink(entry.url) : null;
     const item = document.createElement('li');
@@ -41,15 +41,17 @@
     }
     const rank = textElement('span', 'favorite-rank', String(index + 1).padStart(2, '0'));
     rank.setAttribute('aria-hidden', 'true');
-    card.append(rank);
+    const cover = document.createElement('div');
+    cover.className = 'favorite-cover';
+    cover.append(rank);
     const artwork = entry.appId
       ? `https://shared.steamstatic.com/store_item_assets/steam/apps/${entry.appId}/library_600x900.jpg` : '';
     if (title && (artwork || entry.image)) {
       const image = document.createElement('img');
       image.className = 'favorite-image';
       image.alt = ''; // Název je hned vedle; čtečka jej nemusí opakovat.
-      image.width = 48;
-      image.height = 48;
+      image.width = 200;
+      image.height = 300;
       image.loading = 'lazy';
       image.decoding = 'async';
       image.onerror = () => {
@@ -58,10 +60,11 @@
           return;
         }
         image.onerror = () => image.remove();
+        image.classList.add('is-icon'); // místo plakátu jen malá ikona hry
         image.src = entry.image;
       };
       image.src = artwork || entry.image;
-      card.append(image);
+      cover.append(image);
     }
     const content = document.createElement('div');
     content.className = 'favorite-content';
@@ -69,25 +72,20 @@
       content.append(textElement('span', 'favorite-category', entry.category));
     }
     content.append(textElement('h4', 'favorite-title', title || pendingText));
-    if (entry.description && title) content.append(textElement('p', 'favorite-description', entry.description));
-    if (title && share > 0) {
-      // Proužek ukazuje odehraný čas v poměru k první hře.
-      const meter = document.createElement('span');
-      meter.className = 'favorite-meter';
-      meter.setAttribute('aria-hidden', 'true');
-      const fill = document.createElement('i');
-      fill.style.setProperty('--share', Math.min(1, share).toFixed(3));
-      meter.append(fill);
-      content.append(meter);
-    }
     let hint = null;
     if (url) {
       const host = new URL(url).hostname;
       const destination = host === 'store.steampowered.com' ? 'Steam' : host === 'open.spotify.com' ? 'Spotify' : 'Otevřít';
-      hint = textElement('span', 'favorite-link', `${destination} ↗`);
+      hint = textElement('span', 'favorite-link', entry.description ? '↗' : `${destination} ↗`);
     }
-    card.append(content);
-    if (hint) card.append(hint);
+    if (title && (entry.description || hint)) {
+      const meta = document.createElement('p');
+      meta.className = 'favorite-meta';
+      if (entry.description) meta.append(textElement('span', 'favorite-description', entry.description));
+      if (hint) meta.append(hint);
+      content.append(meta);
+    }
+    card.append(cover, content);
     item.append(card);
     return item;
   }
@@ -165,8 +163,7 @@
     updateNote(state);
     state.list.setAttribute('aria-busy', String(mode === 'loading'));
     let cards;
-    const topMinutes = payload?.items[0]?.minutes || 0;
-    if (payload?.items.length) cards = payload.items.map((item, index) => createCard(item, index, state.group.category, undefined, topMinutes ? item.minutes / topMinutes : 0));
+    if (payload?.items.length) cards = payload.items.map((item, index) => createCard(item, index, state.group.category));
     else if (mode === 'loading') cards = Array.from({ length: 3 }, (_, index) => createCard({}, index, state.group.category));
     else cards = [textElement('li', 'favorite-status', payload ? 'Zatím není dost údajů pro žebříček.' : 'Statistiky teď nelze načíst. Zkus to prosím později.')];
     state.list.replaceChildren(...cards);
@@ -205,7 +202,7 @@
   for (const [groupIndex, group] of groups.entries()) {
     if (!Object.hasOwn(sources, group.source)) continue;
     const section = document.createElement('section');
-    section.className = 'panel favorite-group';
+    section.className = 'favorite-group';
     section.setAttribute('data-reveal', '');
     const heading = textElement('h3', 'favorite-group-heading', group.title);
     heading.id = `favorite-group-${groupIndex}`;

@@ -55,9 +55,9 @@ Sekce O mně je soubor `about.md`: nahoře hlavička se zájmy, pod ní bio jako
 
 Spotify při poslechu ukazuje zvukovou vlnu, která je zároveň průběhem skladby: přehraná část má barvu motivu. Tvar vlny je dekorativní, nereaguje na skutečný zvuk, ale stejná skladba má vždy stejný. Herní aktivitu odlišují tři blikající čtverečky v barvě motivu; když nic neběží, zmenší se `discord.log` na jeden řádek. V klidném režimu jsou indikátory statické a při skrytí karty se jejich pohyb pozastaví.
 
-Moje top 3 je soubor `top3.json`: dva panely („Hry“ a „Interpreti / kapely“) s očíslovanými řádky. Načítání je vidět přímo v řádcích žebříčku. Doprovodný komentář pod nadpisem se zobrazí při nedostupnosti nebo použití uložených výsledků po výpadku. U načtených výsledků jsou zdroj, období a přesný čas v popisku po najetí na nadpis. Řádky obou panelů vedle sebe sdílejí výšku podle delšího obsahu. Na počítači jsou vedle sebe, na mobilu pod sebou. Hry obsahují český počet hodin a proužek odehraného času; každá skutečná položka odkazuje na Steam nebo Spotify. Chybějící výsledky se ničím nedoplňují.
+Moje top 3 je soubor `top3.json`: dvě trojice velkých obalů („Hry“ a „Interpreti / kapely“) bez rámečků, první místo je větší. Načítání je vidět přímo pod prázdnými obaly. Doprovodný komentář pod nadpisem se zobrazí při nedostupnosti nebo použití uložených výsledků po výpadku. U načtených výsledků jsou zdroj, období a přesný čas v popisku po najetí na nadpis. Do šířky 960 px jsou trojice pod sebou, jinak vedle sebe. Hry obsahují český počet hodin; každá skutečná položka odkazuje na Steam nebo Spotify. Chybějící výsledky se ničím nedoplňují.
 
-Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. Při chybě načtení zkusí ikonu téže hry z odpovědi Steamu. Fotky interpretů dodává Spotify. Obrázky vyplňují čtverec 48 × 48 px s ořezem (`cover`). Když obrázek chybí nebo se ani náhradní ikona nenačte, zůstane řádek bez obrázku. Původní obrázky v `assets/favorites/` zůstávají archivním obsahem projektu a nejsou zálohou statistik.
+Web načítá oficiální obálky her ze Steam CDN podle Steam App ID v odkazu. Při chybě načtení zkusí ikonu téže hry z odpovědi Steamu. Fotky interpretů dodává Spotify. Obrázky vyplňují plochu 2 : 3 s ořezem (`cover`), čtvercové fotky interpretů se tedy ořežou po stranách. Náhradní ikona hry zůstane malá uprostřed; když se nenačte nic, zůstane prázdná plocha s pořadím.
 
 Odkazy jsou výpis `ls -la ~/odkazy` v terminálu: každý řádek je jedna síť, cíl a krátký komentář. Barvu ikony a zvýraznění řádku změníš v `index.html` v atributu `style="--brand: R, G, B"`.
 
@@ -79,7 +79,7 @@ Barvy podle denní doby: v noci je pozadí editoru tmavší, při svítání a s
 
 Sezónní efekty: v prosinci padají přes stránku hvězdičky `*`, o silvestrovské půlnoci (první čtvrthodina nového roku) se spustí ohňostroj. Vypnout je jde příkazem „Sezónní efekty“ (`borik-season`). Klidný režim a systémové omezení pohybu efekty vypínají; text u LEVEL zůstává.
 
-Motiv se mění dole na stránce v `settings.json`; ruční volba zůstane uložená v prohlížeči. Motivy jsou barevná schémata editoru: Violet (fialová), Aurora (zelená) a Sunset (oranžová). **Ctrl+K** (na Macu **⌘K**) otevře rychlé menu; **Esc** ho zavře. Klidný režim vypne pohyb včetně psaní nadpisu. Respektuje se také systémové nastavení omezeného pohybu.
+Motiv se mění dole na stránce v `settings.json`; ruční volba zůstane uložená v prohlížeči. Motivy jsou barevná schémata editoru: Violet (fialová), Aurora (zelená) a Sunset (oranžová). Výrazná je vždy jen hlavní barva, ostatní texty jsou tlumené. **Ctrl+K** (na Macu **⌘K**) otevře rychlé menu; **Esc** ho zavře. Klidný režim vypne pohyb včetně psaní nadpisu. Respektuje se také systémové nastavení omezeného pohybu.
 
 Živé údaje vyžadují dostupný profil v Lanyardu a internetové připojení. Při výpadku se zobrazí nedostupnost a spojení se automaticky obnovuje. „Naposledy online“ vychází z posledního online stavu zaznamenaného tímto prohlížečem. Kopírování používá schránku na HTTPS/localhost; při nedostupnosti nabídne jméno k ručnímu zkopírování.
 

@@ -2,6 +2,17 @@
 
 Poslední aktualizace: 22. 12. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
 
+## Desáté kolo: velké obaly a klidnější barvy — 22. 12. 2026
+
+Návrh si uživatel nejdřív prohlédl na obrázcích a pak schválil.
+
+- **Top 3:** `.favorite-group` už nemá `.panel` ani rámeček. Karta je `.favorite-cover` (poměr 2 : 3, obsahuje `.favorite-rank` a obrázek) a `.favorite-content` s názvem a `.favorite-meta`. První sloupec je 1,35× širší, spodní hrany obalů lícují přes subgrid. Do 960 px jsou skupiny pod sebou s nadpisem vlevo, do 660 px nadpis nad obaly. Náhradní ikona ze Steamu má `.is-icon`. Proužky `.favorite-meter` a odpočet pořadí jsou zrušené.
+- **Barvy:** výrazný je jen `--accent` (i jméno v úvodu, takže se ladí podle hudby). `--key` je tlumená `--secondary` pro klíče a názvy; `--str`, `--num` a `--punc` jsou neutrální a společné všem motivům.
+- **Stavový řádek:** tmavý (`--bg-3`), akcent mají jen ikony a `main`. Na 404 zůstává červený.
+- **Odkazy:** `.si-id` je skryté na všech šířkách, poznámka je hned za cílem.
+
+Ověření: headless Edge, šest šířek × tři motivy × běžný a klidný režim, geometrie obalů, stavy panelů, kontrast nejméně 5,4 : 1: 314/314, 18 Node testů, build, screenshoty s živými daty. Neověřeno: Firefox, Safari, skutečný telefon.
+
 ## Deváté kolo: Spotify panel a datum narození — 22. 12. 2026
 
 - **Spotify panel:** jedna vlna `.sound-wave` (48 sloupků, zbytek výšky panelu) nahradila proužek průběhu i spodní vlnu. `updateProgress` dává sloupkům `.is-played` / `.is-now`, `shapeWave` počítá tvar z ID skladby (pořád jen dekorace). Pod ní `.sp-foot` (čas, odkaz, délka). Ekvalizér je u štítku „přehrávám“, název má až dva řádky. Stejné rozvržení má i ticho (nota místo obalu, z vlny čárkovaná linka). Velikost obalu řídí `--art` (80 px, 128 px vedle bia bez aktivity na Discordu).
