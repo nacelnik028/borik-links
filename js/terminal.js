@@ -286,7 +286,7 @@
     const info = document.createElement('div');
     const rows = [
       ['OS', 'borik.space (web jako zdroják)'], ['Shell', 'links.sh'], ['Motiv', label(root.dataset.theme)], ['Level', age],
-      ['Písmo', 'JetBrains Mono'], ['Zájmy', config.interests.join(', ')], ['Uptime', `od ${config.birthday.slice(0, 4)}`],
+      ['Písmo', 'JetBrains Mono'], ['Zájmy', config.interests.join(', ')], ['Uptime', `od ${config.born.slice(0, 4)}`],
     ];
     info.append(fill(document.createElement('p'), [[`${config.name.toLocaleLowerCase('cs')}`, 't-acc'], '@', ['borik.space', 't-acc']]));
     info.append(fill(document.createElement('p'), [['-'.repeat(15), 't-faint']]));

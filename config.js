@@ -11,7 +11,7 @@ window.SITE_CONFIG = {
   Miluji poslouchání **hudby** a rád hraju **hry**. Nejraději poslouchám hudební žánry rock, rock-pop, metal a alternativní rock, ale někdy si pustím i white girl music nebo lofi.
 
   Jsem přátelský a společenský člověk, rád se učím nové věci. Ale taky jsem docela líný.`,
-  birthday: '2010-02-01', // RRRR-MM-DD; věk se mění automaticky.
+  born: '2010-02', // RRRR-MM, schválně bez dne: tenhle soubor je veřejný. Věk se mění sám prvního v měsíci.
   interests: ['rock & metal', 'gaming', 'late night vibes'],
   // MOJE TOP 3 – každá skupina má vlastní žebříček od 1. do 3. místa.
   // Pořadí, obrázky a odkazy pocházejí výhradně ze skutečných statistik.

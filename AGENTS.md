@@ -2,6 +2,13 @@
 
 Poslední aktualizace: 22. 12. 2026. Tento soubor čti při zahájení práce v projektu. Po podstatných změnách aktualizuj příslušné části, zejména aktuální stav a rozpracované návrhy. Je to mapa projektu; před úpravou ověř skutečný stav dotčeného kódu a `git status`, protože soubory se mohou mezitím změnit.
 
+## Deváté kolo: Spotify panel a datum narození — 22. 12. 2026
+
+- **Spotify panel:** jedna vlna `.sound-wave` (48 sloupků, zbytek výšky panelu) nahradila proužek průběhu i spodní vlnu. `updateProgress` dává sloupkům `.is-played` / `.is-now`, `shapeWave` počítá tvar z ID skladby (pořád jen dekorace). Pod ní `.sp-foot` (čas, odkaz, délka). Ekvalizér je u štítku „přehrávám“, název má až dva řádky. Stejné rozvržení má i ticho (nota místo obalu, z vlny čárkovaná linka). Velikost obalu řídí `--art` (80 px, 128 px vedle bia bez aktivity na Discordu).
+- **Datum narození:** uživatel ho nechce veřejně. V `config.js` je jen `born: 'RRRR-MM'`; **den nikam nepsat** (ani do dokumentace, testů a commitů). Věk se mění prvního v měsíci, LEVEL odpočítává měsíce. Automatické oslavy narozenin (konfety, „LEVEL UP“, téma dne, `window.siteBirthday`) jsou zrušené; starší zmínky níže neplatí. Historie Gitu původní údaj pořád obsahuje, přepis uživatel zatím nezadal.
+
+Ověření: headless Edge, stejná sada jako v osmém kole rozšířená o vlnu, patičku panelu a věk na přelomu měsíce: 264/264, 18 Node testů, build. Neověřeno: Firefox, Safari, skutečný telefon.
+
 ## Osmé kolo: úklid — 22. 12. 2026
 
 Uživatel schválil „uklízecí kolo“ (ubírat, ne přidávat). Hotovo:
@@ -95,7 +102,7 @@ Zadání: web klidnější a přehlednější, pár chytrých detailů, nic nep�
 - **Kurzor při změně barev (oprava podle videa uživatele):** během View Transition (změna motivu, naladění ze Spotify) překrývá stránku pseudoelement `::view-transition` s výchozím kurzorem, takže se vedle vlastní tečky a kroužku ukázala systémová šipka a kroužek zamrzl ve staré „fotce“ stránky. Teď mají `html` i `::view-transition` při viditelném vlastním kurzoru `cursor: none`. `#cur-dot` a `#cur-ring` mají vlastní `view-transition-name` (`cursor-dot`, `cursor-ring`) bez animace a bez starého snímku, takže během přechodu dál živě sledují myš. Ověřeno zpomaleným přechodem v headless Edge (computed `cursor: none`, kroužek na pozici myši). Systémový kurzor se do screenshotu nekreslí, takže skutečný vzhled na Windows je ověřený jen nepřímo.
 - **Úzké telefony:** do 400 px se v řádce „právě teď“ skrývá štítek PRÁVĚ TEĎ i časy slunce v pásu. Hlavní tlačítko zůstane na jednom řádku a „Kopírovat Discord“ se zalomí pod něj.
 
-Ověření: headless Edge přes Python Playwright, simulovaný WebSocket (jediné spojení, poslech, hra, aplikace, neznámá aktivita, nečinnost, nerušit, offline, neplatné track ID, šedý obal, odpojení a opětovné spojení), simulované odpovědi obou funkcí TOP 3 a obrázků. Šířky 1440, 850, 660, 390 a 360 px × tři motivy × běžný a klidný režim bez vodorovného přetékání a ořezu karet, i s dlouhým názvem skladby. Falešné hodiny (`page.clock`) pro noc, svítání, den a soumrak, prosinec, 1. 1. 00:03 a oslavy Ověřeno také: ruční motiv vypne nebe i po reloadu, zapnutí a vypnutí nebe v paletě, efekty navíc (zrno, magnet), Warp, meteory, Konami, pět kliknutí, jedno kliknutí i Enter na avatar, reduced motion a klidný režim bez sezónních efektů. Celkem 109/109 kontrol, konzole bez chyb. Prohlédnuty screenshoty desktopu, 850, 660, 390 a 360 px, všech čtyř fází nebe, narozenin, ohňostroje a sněhu. Prošlo 18 Node testů, build, `node --check` a `git diff --check`.
+Ověření: headless Edge přes Python Playwright, simulovaný WebSocket (jediné spojení, poslech, hra, aplikace, neznámá aktivita, nečinnost, nerušit, offline, neplatné track ID, šedý obal, odpojení a opětovné spojení), simulované odpovědi obou funkcí TOP 3 a obrázků. Šířky 1440, 850, 660, 390 a 360 px × tři motivy × běžný a klidný režim bez vodorovného přetékání a ořezu karet, i s dlouhým názvem skladby. Falešné hodiny (`page.clock`) pro noc, svítání, den a soumrak, prosinec, 1. 1. 00:03 a narozeniny. Ověřeno také: ruční motiv vypne nebe i po reloadu, zapnutí a vypnutí nebe v paletě, efekty navíc (zrno, magnet), Warp, meteory, Konami, pět kliknutí, jedno kliknutí i Enter na avatar, reduced motion a klidný režim bez sezónních efektů. Celkem 109/109 kontrol, konzole bez chyb. Prohlédnuty screenshoty desktopu, 850, 660, 390 a 360 px, všech čtyř fází nebe, narozenin, ohňostroje a sněhu. Prošlo 18 Node testů, build, `node --check` a `git diff --check`.
 
 Neověřeno: skutečný Lanyard a obaly ze Spotify CDN, skutečné časy východu a západu proti tabulkám (výpočet dává pro 16. 11. 7:16 / 16:19), přechod přes letní čas, `window.open` po prodlevě v Safari a Firefoxu (blokování vyskakovacích oken), plynulost sněhu a ohňostroje na reálném hardwaru, čtečka obrazovky.
 
@@ -137,7 +144,7 @@ Osobní český web Víta (Boříka), značka `borik.space`: představení, hudb
 | `PRODUCT.md` | Dlouhodobý účel webu, cíloví návštěvníci, produktové zásady a omezení živých dat. |
 | `README.md` | Návod pro vlastníka: úpravy konfigurace, ovládání a omezení živých údajů. |
 | `index.html` | Struktura, výchozí texty, inline SVG, sociální odkazy, dialog rychlého menu a prvky pro JS. |
-| `config.js` | `window.SITE_CONFIG`: osobní texty, datum narození, přezdívky, zájmy, top 3, Discord a výchozí motiv. |
+| `config.js` | `window.SITE_CONFIG`: osobní texty, rok a měsíc narození, přezdívky, zájmy, top 3, Discord a výchozí motiv. |
 | `css/style.css` | Kompletní vzhled, tři motivy, animace a responzivita. |
 | `js/app.js` | Vykreslení bia a zájmů, věk, psaní jmen, motivy, schránka, dialog, čas a klidný režim. |
 | `js/top-three.js` | Generování dvou žebříčků a karet z `SITE_CONFIG.topThree`. |
@@ -170,7 +177,7 @@ Aktuální hry v pořadí: Kingdom Come: Deliverance II, Cyberpunk 2077, RimWorl
 - Motivy: `violet`, `aurora`, `sunset`; uložená volba přebíjí `defaultTheme`.
 - LocalStorage klíče: `borik-theme` (jen ruční volba), `borik-theme-pick`, `borik-calm`, `borik-intro` (úvodní sekvence už proběhla), `borik-tune`, `borik-fx`, `borik-sky`, `borik-season`, `borik-secrets` (nalezená tajemství), `borik-themes-seen` (vyzkoušené motivy), `borik-day` (`off` = téma dne vypnuté), `_lo` (čas posledního online stavu zaznamenaného tímto prohlížečem), `borik-top-three-v2-*`. Přístup k úložišti je ošetřen pro případ blokování.
 - Ctrl+K / Cmd+K přepíná nativní dialog, Esc jej zavře. Dialog nabízí kotvy, kopírování Discordu, motivy, barvy podle hudby, klidný režim, build, déšť kódu, CRT efekt, barvy podle denní doby, sezónní efekty, téma dne, terminál a nalezená tajemství; skryté kopírování odkazů podle názvu sítě.
-- Čas se zobrazuje pro `Europe/Prague`; věk se počítá z narozenin v konfiguraci podle data prohlížeče.
+- Čas se zobrazuje pro `Europe/Prague`; věk se počítá z roku a měsíce narození (`born`) podle data prohlížeče.
 - Klidný režim i `prefers-reduced-motion` omezují pohyb. Systémové omezení pohybu nelze tlačítkem přebít. Animace reagují na skrytí karty, vlastní kurzor na jemný ukazatel.
 - Lanyard: `wss://api.lanyard.rest/socket`, odběr podle `discordId`, heartbeat, timeout 12 s a opakování spojení s prodlevou rostoucí od 3 do 30 s.
 - Rozlišují se načítání, neaktivita a nedostupnost služby. „Naposledy online“ není úplná historie Discordu. Spotify progress běží po sekundě; živá data vyžadují internet a profil dostupný přes Lanyard.

@@ -1,4 +1,4 @@
-/* Nebe podle denní doby v Praze a sezónní efekty: sníh v prosinci, ohňostroj o silvestrovské půlnoci, konfety na narozeniny.
+/* Nebe podle denní doby v Praze a sezónní efekty: sníh v prosinci, ohňostroj o silvestrovské půlnoci, konfety na příkaz.
    Barvy z obalu alba i ručně vybraný motiv mají před nebem přednost. Klidný režim vypíná pohyb i přechody. */
 (() => {
   'use strict';
@@ -197,7 +197,7 @@
     }
     return true;
   }
-  let newYearShown = '', birthdayShown = false;
+  let newYearShown = '';
   function checkSeason() {
     const p = prague();
     const snow = !window.siteCalm && (snowChoice ?? (seasonEnabled && p.month === 12));
@@ -208,11 +208,6 @@
       newYearShown = String(p.year);
       fireworks(40_000); toast(`Šťastný nový rok ${p.year}!`);
     }
-    // Narozeniny (datum z config.js): krátká sprška konfet po načtení.
-    if (window.siteBirthday && !birthdayShown) {
-      birthdayShown = true;
-      setTimeout(() => { if (seasonEnabled && !window.siteCalm) confetti(); }, root.classList.contains('intro') ? 1600 : 500);
-    }
   }
   window.siteSeason = {
     get enabled() { return seasonEnabled; },
@@ -220,7 +215,7 @@
       seasonEnabled = !seasonEnabled; storage.set('borik-season', seasonEnabled ? 'on' : 'off');
       if (!seasonEnabled) { snowChoice = null; stopOverlay(); }
       checkSeason();
-      toast(seasonEnabled ? 'Sezónní efekty zapnuté: v prosinci padají hvězdičky, o silvestrovské půlnoci ohňostroj, na moje narozeniny konfety.' : 'Sezónní efekty vypnuté.');
+      toast(seasonEnabled ? 'Sezónní efekty zapnuté: v prosinci padají hvězdičky, o silvestrovské půlnoci ohňostroj.' : 'Sezónní efekty vypnuté.');
     },
     snow() {
       if (window.siteCalm) { toast('V klidném režimu nesněží.'); return; }

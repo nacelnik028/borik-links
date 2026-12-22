@@ -5,15 +5,25 @@
   const storage = window.siteStorage;
   const config = window.SITE_CONFIG;
   $('avatar-core').href = `https://discord.com/users/${encodeURIComponent(config.discordId)}`;
-  // Dekorativní vizualizace poslechu; Lanyard neposkytuje zvuková data.
+  // Vlna je zároveň ukazatel průběhu: přehraná část má barvu akcentu. Tvar je dekorativní (Lanyard zvuk
+  // neposkytuje), ale počítá se ze skladby, takže stejná skladba vypadá pokaždé stejně.
   const wave = document.querySelector('.sound-wave');
-  for (let index = 0; index < 48; index++) {
+  const waveBars = Array.from({ length: 48 }, (_, index) => {
     const bar = document.createElement('i');
-    const envelope = Math.sin(Math.PI * (index + 1) / 49);
-    bar.style.setProperty('--bar-height', `${5 + envelope * (8 + 9 * Math.abs(Math.sin(index * 1.7)))}px`);
     bar.style.setProperty('--bar-duration', `${1.1 + (index % 7) * .17}s`);
     bar.style.setProperty('--bar-delay', `${-index * .19}s`);
     wave.append(bar);
+    return bar;
+  });
+  function shapeWave(seedText) {
+    let seed = 2166136261;
+    for (const char of seedText) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
+    const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const phase = random() * Math.PI * 2, pace = .22 + random() * .2;
+    waveBars.forEach((bar, index) => {
+      const swell = .5 + .5 * Math.sin(index * pace + phase);
+      bar.style.setProperty('--bar-height', (.16 + swell * .44 + random() * .4).toFixed(3));
+    });
   }
   function updateAnimationVisibility() {
     document.documentElement.classList.toggle('presence-paused', document.hidden);
@@ -168,7 +178,8 @@
     if (!spotify) return;
     const duration = spotify.timestamps.end - spotify.timestamps.start;
     const elapsed = Math.max(0, Math.min(Date.now() - spotify.timestamps.start, duration));
-    $('sp-fill').style.width = `${duration > 0 ? elapsed / duration * 100 : 0}%`;
+    const position = duration > 0 ? Math.min(waveBars.length - 1, Math.floor(elapsed / duration * waveBars.length)) : -1;
+    waveBars.forEach((bar, index) => { bar.classList.toggle('is-played', index <= position); bar.classList.toggle('is-now', index === position); });
     $('sp-el').textContent = formatTime(elapsed); $('sp-tot').textContent = formatTime(duration);
   }
   function updateSpotifyLinks(track) {
@@ -297,6 +308,7 @@
     if (spotify) {
       setSong(spotify.song || '', wasPlaying); $('sp-artist').textContent = spotify.artist;
       setImage($('sp-art'), spotify.album_art_url);
+      shapeWave(spotify.track_id || spotify.song || '');
       tuneFromArt(spotify.album_art_url);
       ticker('music', `poslouchám ${spotify.song}`);
       updateProgress(); spotifyTimer = setInterval(updateProgress, 1000);

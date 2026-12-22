@@ -1,11 +1,10 @@
 /* Téma dne: podle pražského data vybere svátek, událost nebo roční období, nakreslí za obsah řídký vzor z ikon
-   a do úvodu napíše komentář (// advent · do Štědrého dne zbývá 21 dní). Pořadí: narozeniny → událost → advent → roční období.
+   a do úvodu napíše komentář (// advent · do Štědrého dne zbývá 21 dní). Pořadí: událost → advent → roční období.
    Náhled libovolného tématu: ?tema=<id> v adrese (třeba ?tema=halloween). Vypínač v paletě, uloženo v borik-day. */
 (() => {
   'use strict';
   const root = document.documentElement;
   const storage = window.siteStorage;
-  const config = window.SITE_CONFIG;
   const DAY = 86_400_000;
   const utc = (year, month, day) => Date.UTC(year, month - 1, day);
   const pad = number => String(number).padStart(2, '0');
@@ -89,7 +88,6 @@
   const easterTheme = { id: 'velikonoce', name: 'Velikonoce', note: 'pomlázka a malovaná vajíčka', icons: ['egg', 'flower'], colors: ['#ffb3c6', '#a5d6ff', '#c3e88d', '#f2c14e'] };
   const easterNames = ['Velký pátek', 'Bílá sobota', 'Velikonoční neděle', 'Velikonoční pondělí'];
   const programmers = { id: 'programatori', name: 'Den programátorů', note: '256. den v roce, tedy 0x100', icons: ['code', 't:0x100'] };
-  const birthday = { id: 'narozeniny', name: 'Narozeniny', note: 'dneska mám narozeniny, level up!', icons: ['balloon', 'gift', 'sparkle'], colors: ['#ff6b8b', '#79c0ff', '#f2c14e'], drift: 'up' };
   const advent = { id: 'advent', kind: 'period', name: 'advent', icons: ['candle', 'star', 'snowflake'], colors: ['#f2c14e', '#ffffff', '#a5d6ff'] };
   const seasons = {
     zima: { id: 'zima', kind: 'period', name: 'zima', next: 'jara', icons: ['snowflake', 'star'], colors: ['#a5d6ff', '#ffffff'] },
@@ -114,10 +112,8 @@
     const theme = seasons[current];
     return { ...theme, note: `do ${theme.next} ${remaining(Math.round((points[index][0] - time) / DAY))}` };
   }
-  const [birthYear, birthMonth, birthDay] = (config?.birthday || '').split('-').map(Number);
   function themeFor(time) {
     const { year, month, day } = dateParts(time);
-    if (month === birthMonth && day === birthDay && birthYear) return birthday;
     const fromEaster = Math.round((time - easter(year)) / DAY);
     if (fromEaster >= -2 && fromEaster <= 1) return { ...easterTheme, name: easterNames[fromEaster + 2] };
     const key = `${pad(month)}-${pad(day)}`;
@@ -133,7 +129,7 @@
     return season(time);
   }
   // Všechna témata podle id (pro náhled ?tema=…).
-  const byId = new Map([...Object.values(fixed), easterTheme, programmers, birthday, advent, ...Object.values(seasons)].map(theme => [theme.id, theme]));
+  const byId = new Map([...Object.values(fixed), easterTheme, programmers, advent, ...Object.values(seasons)].map(theme => [theme.id, theme]));
   function previewTheme(id) {
     if (!byId.has(id)) return null;
     if (id === 'advent') return { ...advent, note: 'do Štědrého dne zbývá 21 dní' };

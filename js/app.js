@@ -17,10 +17,11 @@
   document.querySelector('meta[name="description"]').content = `${config.name} · ${config.tagline}`;
 
   // Obsah konfigurace se vkládá jako text, nikoliv jako HTML.
-  const [year, month, day] = config.birthday.split('-').map(Number);
+  // Den narození na webu záměrně není, věk se proto mění prvního v měsíci.
+  const [year, month] = config.born.split('-').map(Number);
   const now = new Date();
-  let age = now.getFullYear() - year;
-  if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age--;
+  const monthsLived = (now.getFullYear() - year) * 12 + now.getMonth() + 1 - month;
+  const age = Math.floor(monthsLived / 12);
   $('bio').replaceChildren();
   for (const paragraph of config.bio.replaceAll('{age}', String(age)).split(/\n\s*\n/).filter(text => text.trim())) {
     const p = document.createElement('p');
@@ -40,22 +41,13 @@
     $('interests').append(tag);
   }
 
-  // Pás: level (věk), dny od posledních narozenin a postup k dalším.
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const lastBirthday = new Date(year + age, month - 1, day);
-  const nextBirthday = new Date(year + age + 1, month - 1, day);
-  const dayMs = 86_400_000;
-  const daysSince = Math.max(0, Math.round((today - lastBirthday) / dayMs));
-  const daysLeft = Math.max(0, Math.round((nextBirthday - today) / dayMs));
-  const birthdayToday = daysSince === 0;
-  window.siteBirthday = birthdayToday;
+  // Pás: level (věk) a postup k dalšímu po celých měsících (proužek má dvanáct dílků).
+  const monthsSince = monthsLived % 12, monthsLeft = 12 - monthsSince;
   $('age-years').textContent = String(age);
   $('age-years').dataset.count = String(age);
-  $('age-next').textContent = birthdayToday ? 'LEVEL UP · DNES SLAVÍM' : `LVL ${age + 1} ZA ${daysLeft} D`;
-  $('age-next').title = birthdayToday ? 'Dneska mám narozeniny.' : `${daysSince} z ${daysSince + daysLeft} dní do levelu ${age + 1}.`;
-  $('age-years').closest('.strip-cell').classList.toggle('is-birthday', birthdayToday);
+  $('age-next').textContent = `LVL ${age + 1} ZA ${monthsLeft} MĚS.`;
   $('online-user').textContent = config.discordUsername;
-  $('age-fill').style.setProperty('--age-progress', (birthdayToday ? 1 : daysSince / Math.max(1, daysSince + daysLeft)).toFixed(3));
+  $('age-fill').style.setProperty('--age-progress', (monthsSince / 12).toFixed(3));
   $('sb-level').textContent = `LVL ${age}`;
 
   // Stavový řádek dole skládají dohromady hodiny a živá data (každý údaj má vlastní políčko).

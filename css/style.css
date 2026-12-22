@@ -233,40 +233,46 @@ main { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .music-panel.is-playing .live-dot { background: #1db954; animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
-#sp-card { padding: 12px 18px 8px; }
-.sp-body { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
-.sp-art-link { display: block; width: 64px; height: 64px; background: var(--bg-3); border: 1px solid var(--line-2); }
+/* Hraje i nehraje má stejné rozvržení: obal (nebo nota), texty, vlna přes zbytek výšky. */
+.music-panel { --art: 80px; }
+#sp-card { padding: 14px 18px 0; }
+.sp-body { display: grid; grid-template-columns: var(--art) minmax(0, 1fr); gap: 16px; align-items: center; }
+.music-panel .idle-state { align-items: center; gap: 16px; padding: 14px 18px 0; }
+.music-panel .idle-mark { display: grid; place-items: center; width: var(--art); height: var(--art); flex-shrink: 0; font-size: 30px; font-weight: 400; color: var(--faint); background: var(--bg-3); border: 1px solid var(--line-2); }
+.sp-art-link { display: block; width: var(--art); height: var(--art); background: var(--bg-3); border: 1px solid var(--line-2); }
 .sp-art { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
 .sp-art.on { opacity: 1; }
 .sp-info { min-width: 0; }
-.sp-song { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--str); }
+.sp-song { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin: 2px 0; font-size: 16px; line-height: 1.4; font-weight: 700; color: var(--text); }
 .sp-song[href]:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Při změně skladby blikající kurzor za přepisovaným názvem (presence.js). */
 .sp-song.is-typing::after { content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; vertical-align: -.18em; background: var(--str); animation: caret 1.05s steps(1) infinite; }
 .sp-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 13px; }
-.equalizer { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-.equalizer i { width: 4px; height: 100%; background: #1db954; transform-origin: bottom; transform: scaleY(.3); }
+.music-panel .now-label { display: flex; align-items: center; gap: 8px; color: #1ed760; }
+.equalizer { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.equalizer i { width: 3px; height: 100%; background: #1db954; transform-origin: bottom; transform: scaleY(.3); }
 .music-panel.is-playing .equalizer i { animation: eq 1s steps(4) infinite; }
 .equalizer i:nth-child(2) { animation-delay: -.3s !important; }
 .equalizer i:nth-child(3) { animation-delay: -.6s !important; }
 .equalizer i:nth-child(4) { animation-delay: -.15s !important; }
 @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-.sp-progress { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 14px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.sp-track { height: 10px; background: repeating-linear-gradient(90deg, rgba(var(--text-rgb), .1) 0 6px, transparent 6px 8px); }
-#sp-fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #1db954 0 6px, transparent 6px 8px); transition: width 1s linear; }
-.small-link { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--secondary); }
-.small-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.sound-wave { display: flex; align-items: flex-end; gap: 2px; height: 26px; margin-top: auto; padding: 0 18px 12px; opacity: .3; }
-.sound-wave i { flex: 1; height: var(--bar-height); background: var(--accent); transform-origin: bottom; transform: scaleY(.25); }
-.music-panel.is-playing .sound-wave { opacity: .7; }
-.music-panel.is-playing .sound-wave i { animation: wave var(--bar-duration) steps(5) var(--bar-delay) infinite alternate; }
-@keyframes wave { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px 14px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.music-panel:not(.is-playing) .sp-foot { display: none; }
+.small-link { color: var(--dim); }
+.small-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.sound-wave { display: flex; flex: 1; gap: 3px; min-height: 48px; margin: 16px 18px 0; }
+.sound-wave i { flex: 1; background: rgba(var(--text-rgb), .16); transform: scaleY(var(--bar-height, .3)); }
+.sound-wave i.is-played { background: var(--accent); }
+.music-panel.is-playing .sound-wave i { animation: wave var(--bar-duration) steps(4) var(--bar-delay) infinite alternate; }
+/* Ticho: z vlny zbude tečkovaná čára. */
+.music-panel:not(.is-playing) .sound-wave { align-items: center; margin-bottom: 14px; }
+.music-panel:not(.is-playing) .sound-wave i { height: 3px; background: var(--line-2); transform: none; }
+@keyframes wave { to { transform: scaleY(calc(var(--bar-height, .3) * .78)); } }
 
-/* Vedle bia: bez aktivity na Discordu má Spotify víc místa, tak dostane větší obal; prázdný stav je uprostřed. */
+/* Vedle bia: bez aktivity na Discordu má Spotify víc místa, tak dostane větší obal. */
 @media (min-width: 851px) {
-  .bento-grid:has(.activity-panel:not(.is-active)) .sp-body { grid-template-columns: 128px minmax(0, 1fr) auto; gap: 18px; }
-  .bento-grid:has(.activity-panel:not(.is-active)) .sp-art-link { width: 128px; height: 128px; }
-  .music-panel:not(.is-playing) .idle-state { margin-block: auto; }
+  .bento-grid:has(.activity-panel:not(.is-active)) .music-panel { --art: 128px; }
+  .bento-grid:has(.activity-panel:not(.is-active)) .sp-song { font-size: 18px; }
 }
 
 /* Discord aktivita. Když nic neběží, zbude z panelu jediný řádek: název souboru a stav. */
@@ -311,7 +317,6 @@ main { width: min(var(--page), calc(100% - 48px)); margin: 0 auto; }
 .day-dot { position: absolute; top: -3px; left: calc(var(--day, .5) * 100%); width: 4px; height: 16px; margin-left: -2px; background: var(--accent); }
 .age-track { position: relative; flex: 1; height: 10px; min-width: 60px; background: repeating-linear-gradient(90deg, rgba(var(--text-rgb), .12) 0 calc(100% / 12 - 3px), transparent 0 calc(100% / 12)); }
 #age-fill { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--accent) 0 calc(100% / 12 - 3px), transparent 0 calc(100% / 12)); clip-path: inset(0 calc((1 - var(--age-progress, 0)) * 100%) 0 0); }
-.age-cell.is-birthday #age-next { color: var(--warn); font-weight: 700; }
 .online-cell .strip-main { flex-wrap: wrap; row-gap: 4px; }
 .tile-sdot { width: 12px; height: 12px; }
 

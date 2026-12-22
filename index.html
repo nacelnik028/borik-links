@@ -84,13 +84,12 @@
           <section class="panel music-panel" aria-labelledby="music-heading" data-reveal>
             <div class="panel-head"><h3 class="panel-file" id="music-heading"><span class="live-dot" aria-hidden="true"></span><span aria-hidden="true">spotify.log</span><span class="vh">Co právě poslouchám</span></h3><span class="panel-meta" aria-hidden="true">Spotify</span></div>
             <p class="cmd" aria-hidden="true"><span class="prompt">$</span> spotify now-playing</p>
-            <div id="sp-idle" class="idle-state"><span class="idle-mark" aria-hidden="true">›</span><div><strong id="sp-idle-title">Načítám Spotify…</strong><p id="sp-idle-detail">Tady se ukáže, co právě poslouchám.</p></div></div>
+            <div id="sp-idle" class="idle-state"><span class="idle-mark" aria-hidden="true">♪</span><div><strong id="sp-idle-title">Načítám Spotify…</strong><p id="sp-idle-detail">Tady se ukáže, co právě poslouchám.</p></div></div>
             <div id="sp-card" style="display:none">
-              <div class="sp-body"><a id="sp-art-link" class="sp-art-link" target="_blank" rel="noopener noreferrer"><img id="sp-art" class="sp-art" alt="Obal právě přehrávaného alba"></a><div class="sp-info"><span class="now-label">▶ přehrávám</span><a id="sp-song" class="sp-song" target="_blank" rel="noopener noreferrer"></a><div id="sp-artist" class="sp-artist"></div></div><div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-              <div class="sp-progress"><span id="sp-el">0:00</span><div class="sp-track"><div id="sp-fill"></div></div><span id="sp-tot">0:00</span></div>
-              <a id="sp-link" class="small-link" target="_blank" rel="noopener noreferrer" hidden>Otevřít ve Spotify ↗</a>
+              <div class="sp-body"><a id="sp-art-link" class="sp-art-link" target="_blank" rel="noopener noreferrer"><img id="sp-art" class="sp-art" alt="Obal právě přehrávaného alba"></a><div class="sp-info"><span class="now-label"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>přehrávám</span><a id="sp-song" class="sp-song" target="_blank" rel="noopener noreferrer"></a><div id="sp-artist" class="sp-artist"></div></div></div>
             </div>
             <div class="sound-wave" aria-hidden="true"></div>
+            <div class="sp-foot"><span id="sp-el">0:00</span><a id="sp-link" class="small-link" target="_blank" rel="noopener noreferrer" hidden>Otevřít ve Spotify ↗</a><span id="sp-tot">0:00</span></div>
           </section>
 
           <section class="panel activity-panel" aria-labelledby="activity-heading" data-reveal>
@@ -192,7 +191,7 @@
       <button type="button" data-run="rain" data-command="déšť kódu matrix padající znaky" role="option"><span>⋮</span>Déšť kódu<span>↵</span></button>
       <button type="button" data-run="fx" data-command="crt efekty navíc monitor řádky retro" role="option"><span>▤</span>CRT efekt zap/vyp<span>↵</span></button>
       <button type="button" data-run="sky" data-command="denní doba den noc svítání soumrak nebe sky" role="option"><span>☾</span>Barvy podle denní doby zap/vyp<span>↵</span></button>
-      <button type="button" data-run="season" data-command="sezónní efekty season vánoce prosinec silvestr narozeniny" role="option"><span>❄</span>Sezónní efekty zap/vyp<span>↵</span></button>
+      <button type="button" data-run="season" data-command="sezónní efekty season vánoce prosinec silvestr" role="option"><span>❄</span>Sezónní efekty zap/vyp<span>↵</span></button>
       <button type="button" data-run="day" data-command="téma dne tematické pozadí svátky události roční období kalendář" role="option"><span>✦</span>Téma dne zap/vyp<span>↵</span></button>
       <button type="button" data-run="terminal" data-command="terminál konzole příkazová řádka shell bash" role="option"><span>&gt;_</span>Otevřít terminál<span>↵</span></button>
       <button type="button" data-run="secrets" data-command="tajemství achievementy trofeje secrets nalezená" role="option"><span>★</span>Nalezená tajemství<span>↵</span></button>
